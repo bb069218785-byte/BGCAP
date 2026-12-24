@@ -1,0 +1,4633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0c0c0f" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <title>BGCAP — Bilal Ghouri Cap</title>
+  <style>
+    :root {
+      --bg: #0c0c0f;
+      --panel: #16161c;
+      --panel-2: #1f1f28;
+      --border: #2a2a36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #00d9f5;
+      --accent-dark: #00a8c0;
+      --trim-mask: rgba(12, 12, 15, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    /* 1. Top Header Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #09090b;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 217, 245, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(0, 217, 245, 0.3);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button,
+    .file-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      user-select: none;
+    }
+
+    button:hover,
+    .file-btn:hover {
+      background: #282834;
+      border-color: #3a3a4b;
+    }
+
+    button:active,
+    .file-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #061317;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      background: #3be5fc;
+      border-color: transparent;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      gap: 16px;
+    }
+
+    /* 2. Preview Player Screen */
+    .preview-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 16 / 9;
+      background: #050507;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #24242f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen video,
+    .screen canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .source-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.58);
+      color: #e5e7eb;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Transport Controls */
+    .transport {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .transport-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .time-readout span {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* 3. Timeline & Trim Panel */
+    .timeline-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Visual Timeline Track */
+    .timeline-wrap {
+      position: relative;
+      background: #101015;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 12px 14px;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .ruler {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+
+    .track {
+      position: relative;
+      height: 54px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: linear-gradient(90deg, #1e3a5f, #2563eb 30%, #7c3aed 65%, #0ea5e9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .track-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding-left: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trim-mask-left,
+    .trim-mask-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--trim-mask);
+      pointer-events: none;
+    }
+
+    .trim-mask-left {
+      left: 0;
+      border-right: 3px solid var(--accent);
+    }
+
+    .trim-mask-right {
+      right: 0;
+      border-left: 3px solid var(--accent);
+    }
+
+    .playhead {
+      position: absolute;
+      top: 12px;
+      bottom: 8px;
+      width: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(0, 217, 245, 0.9);
+      pointer-events: none;
+      transform: translateX(-1px);
+    }
+
+    .playhead::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 3px 3px 6px 6px;
+      background: #ffffff;
+    }
+
+    /* Trim Controls */
+    .trim-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .control-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .control-value {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .status-toast {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 2px 0;
+    }
+
+    /* 4. Filters, Adjustments & Speed Panel (Step 2) */
+    .effects-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .chip-btn.active {
+      background: rgba(0, 217, 245, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .effects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .speed-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .screen video,
+    .screen canvas {
+      transition: filter 0.12s ease;
+    }
+
+    @media (max-width: 720px) {
+      .effects-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 5. Text Overlay Layer & Controls (Step 3) */
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding: 18px;
+      pointer-events: none;
+    }
+
+    .overlay-layer.pos-top {
+      align-items: flex-start;
+    }
+
+    .overlay-layer.pos-center {
+      align-items: center;
+    }
+
+    .overlay-layer.pos-bottom {
+      align-items: flex-end;
+    }
+
+    .overlay-text {
+      max-width: 90%;
+      text-align: center;
+      font-weight: 800;
+      line-height: 1.2;
+      word-break: break-word;
+      color: #ffffff;
+      font-size: 28px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+      transition: font-size 0.1s ease, color 0.1s ease, background 0.15s ease;
+    }
+
+    .overlay-text.has-bg {
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px);
+    }
+
+    .text-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .text-input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 180px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-btn {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .swatch-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 217, 245, 0.35);
+    }
+
+    .toggle-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .toggle-pill.active {
+      background: rgba(0, 217, 245, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Navigation Tabs (Mobile-fit fix) */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .tab-btn.active {
+      background: var(--panel-2);
+      color: var(--accent);
+    }
+
+    /* Aspect Ratios (Step 4) */
+    .screen.ratio-16-9 {
+      aspect-ratio: 16 / 9;
+      max-width: 720px;
+    }
+
+    .screen.ratio-9-16 {
+      aspect-ratio: 9 / 16;
+      max-width: 320px;
+    }
+
+    .screen.ratio-1-1 {
+      aspect-ratio: 1 / 1;
+      max-width: 440px;
+    }
+
+    .screen.ratio-9-16 video,
+    .screen.ratio-9-16 canvas,
+    .screen.ratio-1-1 video,
+    .screen.ratio-1-1 canvas {
+      object-fit: cover;
+    }
+
+    .ratio-bar {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Friends & Groups Social Hub (Step 4) */
+    .social-grid {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 16px;
+      min-height: 520px;
+    }
+
+    .sidebar-card,
+    .chat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .list-heading {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: var(--panel-2);
+      text-align: left;
+      width: 100%;
+    }
+
+    .contact-item.active {
+      border-color: var(--accent);
+      background: rgba(0, 217, 245, 0.12);
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #071318;
+      background: linear-gradient(135deg, var(--accent), #818cf8);
+      flex-shrink: 0;
+    }
+
+    .avatar.group {
+      background: linear-gradient(135deg, #facc15, #fb7185);
+    }
+
+    .contact-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .contact-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .contact-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-form {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .member-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .member-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .messages-area {
+      flex: 1;
+      min-height: 290px;
+      max-height: 400px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 4px 2px;
+    }
+
+    .msg-bubble {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.4;
+      align-self: flex-start;
+    }
+
+    .msg-bubble.me {
+      align-self: flex-end;
+      background: rgba(0, 217, 245, 0.16);
+      border-color: rgba(0, 217, 245, 0.45);
+    }
+
+    .msg-sender {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .shared-edit-tag {
+      margin-top: 5px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      border-left: 3px solid var(--accent);
+      font-size: 12px;
+      color: #e5e7eb;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .demo-note {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    @media (max-width: 820px) {
+      .social-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* PART 7: DSLR Camera & Live Studio (Step 5) */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.9fr);
+      gap: 16px;
+    }
+
+    .dslr-card,
+    .live-side-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .viewfinder {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #060609;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #2c2c38;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .viewfinder video,
+    .viewfinder canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.12s ease;
+    }
+
+    .vf-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.18) 1px, transparent 1px);
+      background-size: 33.333% 33.333%;
+    }
+
+    .vf-focus {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      border: 2px solid rgba(0, 217, 245, 0.8);
+      border-radius: 8px;
+      pointer-events: none;
+      box-shadow: 0 0 12px rgba(0, 217, 245, 0.25);
+    }
+
+    .vf-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, transparent 48%, rgba(0,0,0,0.68) 100%);
+      opacity: 0.3;
+      transition: opacity 0.15s ease;
+    }
+
+    .vf-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .vf-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f3f4f6;
+      backdrop-filter: blur(4px);
+    }
+
+    .vf-pill.live-on {
+      background: #ef4444;
+      border-color: #f87171;
+      color: #ffffff;
+      animation: livePulse 1.2s infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    .vf-hud-bottom {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #fef08a;
+      background: rgba(0, 0, 0, 0.55);
+      border-radius: 8px;
+      padding: 5px 10px;
+      pointer-events: none;
+      letter-spacing: 0.03em;
+    }
+
+    .reactions-layer {
+      position: absolute;
+      right: 14px;
+      bottom: 44px;
+      width: 60px;
+      height: 180px;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .float-emoji {
+      position: absolute;
+      bottom: 0;
+      right: 12px;
+      font-size: 24px;
+      animation: floatUp 1.8s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.9); opacity: 1; }
+      100% { transform: translateY(-160px) scale(1.3); opacity: 0; }
+    }
+
+    .btn-live {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn-live:hover {
+      background: #dc2626;
+      border-color: transparent;
+    }
+
+    .btn-shutter {
+      background: #ffffff;
+      color: #09090b;
+      border-color: #d4d4d8;
+      font-weight: 800;
+    }
+
+    .btn-shutter:hover {
+      background: #e4e4e7;
+    }
+
+    .captures-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .capture-thumb {
+      width: 96px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .live-chat-list {
+      flex: 1;
+      min-height: 220px;
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 6px;
+      background: #101015;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .live-msg {
+      font-size: 12px;
+      line-height: 1.35;
+      background: var(--panel-2);
+      border-radius: 8px;
+      padding: 6px 9px;
+    }
+
+    .live-msg strong {
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    .react-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .react-btn {
+      padding: 6px 10px;
+      font-size: 16px;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 860px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* PART 8: Stickers & Emoji Effects (Step 6) */
+    .sticker-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .placed-sticker {
+      position: absolute;
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      line-height: 1;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.55));
+      transition: transform 0.15s ease;
+    }
+
+    .placed-sticker:hover {
+      transform: scale(1.15);
+    }
+
+    .sticker-fx-bounce {
+      animation: stickerBounce 0.9s ease-in-out infinite;
+    }
+
+    .sticker-fx-pulse {
+      animation: stickerPulse 1.1s ease-in-out infinite;
+    }
+
+    .sticker-fx-spin {
+      animation: stickerSpin 3.2s linear infinite;
+    }
+
+    @keyframes stickerBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes stickerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+    }
+
+    @keyframes stickerSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .emoji-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .emoji-chip {
+      font-size: 20px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .emoji-chip:hover {
+      border-color: var(--accent);
+      background: rgba(0, 217, 245, 0.12);
+    }
+
+    /* PART 9: Admin Panel (Owner: Bilal Ghouri) */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-tile {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    @media (max-width: 720px) {
+      .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* PART 10: Facebook-Style Feed & Stories (Step 7) */
+    .feed-wrap {
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stories-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
+    }
+
+    .story-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 72px;
+      background: transparent;
+      border: none;
+      padding: 4px;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .story-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent), #a855f7, #f43f5e);
+      display: grid;
+      place-items: center;
+    }
+
+    .story-ring span {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 2px solid var(--bg);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .post-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .post-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .post-body {
+      font-size: 14px;
+      line-height: 1.48;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .post-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .post-action-btn {
+      flex: 1;
+      justify-content: center;
+      font-size: 12px;
+      padding: 7px 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+    }
+
+    .post-action-btn.liked {
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .comments-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .comment-item {
+      font-size: 12px;
+      background: var(--panel-2);
+      border-radius: 10px;
+      padding: 7px 10px;
+      line-height: 1.35;
+    }
+
+    .comment-item strong {
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    /* PART 11: Auto Namaz Timer Strip (Step 8) */
+    .namaz-strip {
+      background: linear-gradient(90deg, #064e3b, #0f172a 55%, #083344);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .namaz-next {
+      font-weight: 700;
+      color: #6ee7b7;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .namaz-times-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .namaz-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .namaz-chip.upcoming {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: #34d399;
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+
+    /* Safety & Privacy Policy Banner */
+    .safety-banner {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      color: #a7f3d0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* PART 12: TikTok-Style Reels / For You (Step 8) */
+    .reels-wrap {
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .reel-card {
+      position: relative;
+      aspect-ratio: 9 / 14;
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0a0a0f;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+    }
+
+    .reel-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .reel-overlay {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .reel-info {
+      max-width: 78%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    .reel-author-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reel-follow-btn {
+      padding: 3px 10px;
+      font-size: 11px;
+      border-radius: 999px;
+      border-color: rgba(255, 255, 255, 0.55);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .reel-follow-btn.following {
+      background: var(--accent);
+      color: #061317;
+      border-color: transparent;
+    }
+
+    .reel-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .reel-icon-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      padding: 0;
+      gap: 1px;
+    }
+
+    .reel-icon-btn small {
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .reel-icon-btn.active {
+      background: rgba(244, 63, 94, 0.35);
+      border-color: #fb7185;
+    }
+
+    .reel-icon-btn.saved {
+      background: rgba(250, 204, 21, 0.28);
+      border-color: #facc15;
+    }
+
+    /* PART 13: Login / Logout Modal (Step 8) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .btn-google {
+      background: #ffffff;
+      color: #111827;
+      border-color: #d1d5db;
+      justify-content: center;
+      font-weight: 700;
+      padding: 10px 14px;
+    }
+
+    .btn-google:hover {
+      background: #f3f4f6;
+    }
+
+    /* PART 14: AI Studio (Text-to-Voice, Text-to-Image, Text-to-Video) */
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .ai-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ai-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .ai-canvas {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 16 / 9;
+      background: #09090d;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .select-input {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+    }
+
+    @media (max-width: 820px) {
+      .ai-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 10px 12px;
+        gap: 8px;
+        width: 100%;
+      }
+      .nav-tabs {
+        width: 100%;
+        order: 3;
+        justify-content: flex-start;
+      }
+      .tab-btn {
+        font-size: 11.5px;
+        padding: 6px 9px;
+      }
+      .top-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .top-actions button,
+      .top-actions .file-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        text-align: center;
+        padding: 7px 8px;
+        font-size: 11.5px;
+      }
+      .namaz-strip {
+        padding: 8px 12px;
+        gap: 6px;
+      }
+      .namaz-times-row {
+        gap: 5px;
+        font-size: 11px;
+      }
+      .workspace {
+        padding: 10px;
+        gap: 12px;
+      }
+      .preview-card,
+      .timeline-card,
+      .effects-card,
+      .text-card,
+      .post-card,
+      .dslr-card,
+      .live-side-card,
+      .ai-card {
+        padding: 12px;
+        border-radius: 14px;
+      }
+      .trim-grid {
+        grid-template-columns: 1fr;
+      }
+      .brand-title {
+        font-size: 15px;
+      }
+      button,
+      .file-btn {
+        padding: 7px 11px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- PART 1: Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">BG</div>
+      <span class="brand-title" title="Bilal Ghouri Cap">BGCAP</span>
+      <span class="badge">Bilal Ghouri Cap</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="App Views">
+      <button type="button" class="tab-btn active" id="tabEditorBtn">Editor</button>
+      <button type="button" class="tab-btn" id="tabSocialBtn">Friends &amp; Chat</button>
+      <button type="button" class="tab-btn" id="tabStudioBtn">DSLR &amp; Live</button>
+      <button type="button" class="tab-btn" id="tabFeedBtn">Feed</button>
+      <button type="button" class="tab-btn" id="tabReelsBtn">Reels</button>
+      <button type="button" class="tab-btn" id="tabAiBtn">AI Studio</button>
+      <button type="button" class="tab-btn" id="tabAdminBtn">Admin</button>
+    </nav>
+
+    <div class="top-actions">
+      <button type="button" id="authBtn">Sign In</button>
+      <button type="button" id="demoBtn">Load Demo Clip</button>
+      <label class="file-btn btn-primary" for="videoInput">
+        Upload Video
+      </label>
+      <input type="file" id="videoInput" accept="video/*" />
+    </div>
+  </header>
+
+  <!-- PART 11: Auto Namaz Timer Strip (Bhalwal, Pakistan default) -->
+  <div class="namaz-strip" id="namazStrip" aria-label="Auto Namaz Prayer Timer">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="namaz-next" id="namazCountdown">🕌 Next Namaz: calculating...</span>
+      <span style="font-size:11px;color:#94a3b8;" id="namazCityLabel">Bhalwal, PK</span>
+    </div>
+    <div class="namaz-times-row" id="namazTimesRow"></div>
+  </div>
+
+  <main class="workspace">
+    <div id="editorView" style="display:flex;flex-direction:column;gap:16px;">
+    <!-- PART 2: Video Preview Screen -->
+    <section class="preview-card" aria-label="Video Preview">
+      <div class="screen ratio-16-9" id="previewScreen">
+        <canvas id="demoCanvas" width="960" height="540"></canvas>
+        <video id="videoPlayer" class="hidden" playsinline></video>
+        <div class="source-pill" id="sourcePill">Demo Clip (12.0s)</div>
+        <div class="overlay-layer pos-bottom" id="overlayLayer">
+          <div class="overlay-text has-bg hidden" id="overlayText"></div>
+        </div>
+        <div class="sticker-layer" id="stickerLayer"></div>
+      </div>
+
+      <div class="transport">
+        <div class="transport-buttons">
+          <button type="button" id="restartBtn" title="Jump to Trim Start">⏮ Start</button>
+          <button type="button" id="playPauseBtn" class="btn-primary">▶ Play</button>
+        </div>
+
+        <div class="time-readout" id="timeReadout">
+          00:00.0 <span>/ 00:12.0</span>
+        </div>
+      </div>
+
+      <div class="ratio-bar">
+        <div class="speed-row" id="ratioButtons" role="group" aria-label="Aspect Ratio">
+          <button type="button" class="chip-btn active" data-ratio="16-9">16:9 YouTube</button>
+          <button type="button" class="chip-btn" data-ratio="9-16">9:16 Reels/TikTok</button>
+          <button type="button" class="chip-btn" data-ratio="1-1">1:1 Square</button>
+        </div>
+        <button type="button" id="exportPngBtn">Export Snapshot (PNG)</button>
+      </div>
+    </section>
+
+    <!-- PART 3: Mini Timeline & Trim Controls -->
+    <section class="timeline-card" aria-label="Timeline and Trim">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Timeline</div>
+          <div class="section-sub">Click or drag anywhere on the bar to jump through the video.</div>
+        </div>
+        <button type="button" id="resetTrimBtn">Reset Trim</button>
+      </div>
+
+      <div class="timeline-wrap" id="timelineWrap">
+        <div class="ruler" id="ruler">
+          <span>0s</span>
+          <span>3s</span>
+          <span>6s</span>
+          <span>9s</span>
+          <span>12s</span>
+        </div>
+
+        <div class="track">
+          <div class="track-label" id="trackLabel">Demo Clip — Sunset Motion</div>
+          <div class="trim-mask-left" id="trimMaskLeft"></div>
+          <div class="trim-mask-right" id="trimMaskRight"></div>
+        </div>
+
+        <div class="playhead" id="playhead"></div>
+      </div>
+
+      <div class="trim-grid">
+        <div class="control-box">
+          <div class="control-label">
+            <span>Trim Start</span>
+            <span class="control-value" id="trimStartVal">00:00.0</span>
+          </div>
+          <input type="range" id="trimStartSlider" min="0" max="11.5" step="0.1" value="0" />
+        </div>
+
+        <div class="control-box">
+          <div class="control-label">
+            <span>Trim End</span>
+            <span class="control-value" id="trimEndVal">00:12.0</span>
+          </div>
+          <input type="range" id="trimEndSlider" min="0.5" max="12" step="0.1" value="12" />
+        </div>
+      </div>
+
+      <div class="status-toast" id="statusToast">
+        Ready! Press Play to test the demo clip, or upload your own video above.
+      </div>
+    </section>
+    <!-- PART 4: Filters, Adjustments & Speed (Step 2) -->
+    <section class="effects-card" aria-label="Filters and Speed">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Filters, Adjustments &amp; Speed</div>
+          <div class="section-sub">Pick a look, tweak brightness/contrast, or change playback speed.</div>
+        </div>
+        <button type="button" id="resetEffectsBtn">Reset Effects</button>
+      </div>
+
+      <div class="preset-row" id="filterPresets" role="group" aria-label="Filter Presets">
+        <button type="button" class="chip-btn active" data-filter="none">Original</button>
+        <button type="button" class="chip-btn" data-filter="grayscale(1)">B&amp;W</button>
+        <button type="button" class="chip-btn" data-filter="sepia(0.45) saturate(1.3)">Warm</button>
+        <button type="button" class="chip-btn" data-filter="hue-rotate(185deg) saturate(0.95)">Cool</button>
+        <button type="button" class="chip-btn" data-filter="sepia(0.75) contrast(1.08)">Vintage</button>
+        <button type="button" class="chip-btn" data-filter="saturate(1.65) contrast(1.12)">Vivid</button>
+      </div>
+
+      <div class="effects-grid">
+        <div class="control-box">
+          <div class="control-label">
+            <span>Brightness</span>
+            <span class="control-value" id="brightnessVal">100%</span>
+          </div>
+          <input type="range" id="brightnessSlider" min="40" max="180" step="1" value="100" />
+        </div>
+
+        <div class="control-box">
+          <div class="control-label">
+            <span>Contrast</span>
+            <span class="control-value" id="contrastVal">100%</span>
+          </div>
+          <input type="range" id="contrastSlider" min="40" max="180" step="1" value="100" />
+        </div>
+
+        <div class="control-box">
+          <div class="control-label">
+            <span>Speed</span>
+            <span class="control-value" id="speedVal">1x</span>
+          </div>
+          <div class="speed-row" id="speedButtons" role="group" aria-label="Playback Speed">
+            <button type="button" class="chip-btn" data-speed="0.5">0.5x</button>
+            <button type="button" class="chip-btn active" data-speed="1">1x</button>
+            <button type="button" class="chip-btn" data-speed="1.5">1.5x</button>
+            <button type="button" class="chip-btn" data-speed="2">2x</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- PART 5: Text / Caption Overlay (Step 3) -->
+    <section class="text-card" aria-label="Text Overlay">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Text &amp; Captions</div>
+          <div class="section-sub">Type a title or caption to place it live on top of your video.</div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="toggle-pill active" id="textBgToggle">Box: On</button>
+          <button type="button" id="clearTextBtn">Clear Text</button>
+        </div>
+      </div>
+
+      <div class="text-input-row">
+        <input
+          type="text"
+          id="overlayInput"
+          class="text-input"
+          placeholder="Type your caption here (e.g. My First Edit!)"
+          maxlength="80"
+        />
+      </div>
+
+      <div class="effects-grid">
+        <div class="control-box">
+          <div class="control-label">
+            <span>Size</span>
+            <span class="control-value" id="textSizeVal">28px</span>
+          </div>
+          <input type="range" id="textSizeSlider" min="16" max="56" step="1" value="28" />
+        </div>
+
+        <div class="control-box">
+          <div class="control-label">
+            <span>Position</span>
+            <span class="control-value" id="textPosVal">Bottom</span>
+          </div>
+          <div class="speed-row" id="textPosButtons" role="group" aria-label="Text Position">
+            <button type="button" class="chip-btn" data-pos="top">Top</button>
+            <button type="button" class="chip-btn" data-pos="center">Center</button>
+            <button type="button" class="chip-btn active" data-pos="bottom">Bottom</button>
+          </div>
+        </div>
+
+        <div class="control-box">
+          <div class="control-label">
+            <span>Color</span>
+            <span class="control-value" id="textColorVal">White</span>
+          </div>
+          <div class="color-row" id="textColorButtons" role="group" aria-label="Text Color">
+            <button type="button" class="swatch-btn active" data-color="#ffffff" data-name="White" style="background:#ffffff" aria-label="White"></button>
+            <button type="button" class="swatch-btn" data-color="#00d9f5" data-name="Cyan" style="background:#00d9f5" aria-label="Cyan"></button>
+            <button type="button" class="swatch-btn" data-color="#facc15" data-name="Yellow" style="background:#facc15" aria-label="Yellow"></button>
+            <button type="button" class="swatch-btn" data-color="#fb7185" data-name="Pink" style="background:#fb7185" aria-label="Pink"></button>
+            <button type="button" class="swatch-btn" data-color="#4ade80" data-name="Green" style="background:#4ade80" aria-label="Green"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART 8: Stickers & Emoji Effects (Step 6) -->
+    <section class="text-card" aria-label="Stickers and Emoji Effects">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Stickers &amp; Emoji Effects</div>
+          <div class="section-sub">Tap any emoji to drop it onto the video. Tap a sticker on screen to remove it.</div>
+        </div>
+        <button type="button" id="clearStickersBtn">Clear Stickers</button>
+      </div>
+
+      <div class="emoji-picker-row" id="emojiPicker">
+        <button type="button" class="emoji-chip" data-emoji="🔥">🔥</button>
+        <button type="button" class="emoji-chip" data-emoji="✨">✨</button>
+        <button type="button" class="emoji-chip" data-emoji="😍">😍</button>
+        <button type="button" class="emoji-chip" data-emoji="😂">😂</button>
+        <button type="button" class="emoji-chip" data-emoji="🎉">🎉</button>
+        <button type="button" class="emoji-chip" data-emoji="💯">💯</button>
+        <button type="button" class="emoji-chip" data-emoji="👑">👑</button>
+        <button type="button" class="emoji-chip" data-emoji="🎬">🎬</button>
+        <button type="button" class="emoji-chip" data-emoji="❤️">❤️</button>
+        <button type="button" class="emoji-chip" data-emoji="🌟">🌟</button>
+        <button type="button" class="emoji-chip" data-emoji="😎">😎</button>
+        <button type="button" class="emoji-chip" data-emoji="🚀">🚀</button>
+      </div>
+
+      <div class="effects-grid">
+        <div class="control-box">
+          <div class="control-label">
+            <span>Sticker Size</span>
+            <span class="control-value" id="stickerSizeVal">42px</span>
+          </div>
+          <input type="range" id="stickerSizeSlider" min="24" max="76" step="2" value="42" />
+        </div>
+
+        <div class="control-box" style="grid-column: span 2;">
+          <div class="control-label">
+            <span>Emoji Effect</span>
+            <span class="control-value" id="stickerFxVal">Bounce</span>
+          </div>
+          <div class="speed-row" id="stickerFxButtons" role="group" aria-label="Emoji Effect">
+            <button type="button" class="chip-btn" data-fx="none">Static</button>
+            <button type="button" class="chip-btn active" data-fx="bounce">Bounce</button>
+            <button type="button" class="chip-btn" data-fx="pulse">Pulse</button>
+            <button type="button" class="chip-btn" data-fx="spin">Spin</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <!-- PART 6: Friends, Groups & Chat View (Step 4) -->
+    <section id="socialView" class="hidden" aria-label="Friends and Groups Chat">
+      <div class="social-grid">
+        <aside class="sidebar-card">
+          <div class="section-head">
+            <div class="section-title">Friends &amp; Groups</div>
+            <div class="top-actions">
+              <button type="button" id="toggleAddFriendBtn" style="padding:5px 9px;font-size:12px;">+ Friend</button>
+              <button type="button" id="toggleAddGroupBtn" style="padding:5px 9px;font-size:12px;">+ Group</button>
+            </div>
+          </div>
+
+          <form id="addFriendForm" class="mini-form hidden">
+            <input type="text" id="friendNameInput" class="text-input" placeholder="Friend name (e.g. Ayesha)" maxlength="30" required />
+            <input type="text" id="friendHandleInput" class="text-input" placeholder="@username (optional)" maxlength="24" />
+            <button type="submit" class="btn-primary">Add Friend</button>
+          </form>
+
+          <form id="addGroupForm" class="mini-form hidden">
+            <input type="text" id="groupNameInput" class="text-input" placeholder="Group name (e.g. Edit Squad)" maxlength="32" required />
+            <div style="font-size:11px;color:var(--muted);">Pick members:</div>
+            <div class="member-checks" id="groupMemberChecks"></div>
+            <button type="submit" class="btn-primary">Create Group</button>
+          </form>
+
+          <div class="list-heading">Direct Messages</div>
+          <div class="contact-list" id="friendsList"></div>
+
+          <div class="list-heading">Friend Groups</div>
+          <div class="contact-list" id="groupsList"></div>
+
+          <div class="demo-note">
+            Local demo mode: friends, groups, and messages save in this browser so you can test everything right away.
+          </div>
+        </aside>
+
+        <div class="chat-card">
+          <div class="chat-header">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <div class="avatar" id="chatAvatar">A</div>
+              <div class="contact-meta">
+                <div class="contact-name" id="chatTitle">Select a friend or group</div>
+                <div class="contact-sub" id="chatSubtitle">Start chatting or share your current edit</div>
+              </div>
+            </div>
+            <button type="button" id="shareEditBtn">Share Current Edit</button>
+          </div>
+
+          <div class="messages-area" id="messagesArea"></div>
+
+          <form class="chat-input-bar" id="chatForm">
+            <input
+              type="text"
+              id="chatInput"
+              class="text-input"
+              placeholder="Write a message..."
+              maxlength="240"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-primary">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+    <!-- PART 7: DSLR Camera with Filters & Go Live Studio (Step 5) -->
+    <section id="studioView" class="hidden" aria-label="DSLR Camera and Live Studio">
+      <div class="studio-grid">
+        <div class="dslr-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">DSLR Camera &amp; Live Viewfinder</div>
+              <div class="section-sub">Use your real camera or the built-in studio viewfinder with live DSLR filters.</div>
+            </div>
+            <div class="top-actions">
+              <button type="button" id="startCamBtn">Start Camera</button>
+              <button type="button" id="flipCamBtn">Flip</button>
+              <button type="button" id="gridToggleBtn" class="toggle-pill active">Grid: On</button>
+            </div>
+          </div>
+
+          <div class="viewfinder" id="viewfinder">
+            <canvas id="dslrDemoCanvas" width="960" height="540"></canvas>
+            <video id="dslrVideo" class="hidden" autoplay muted playsinline></video>
+            <div class="vf-vignette" id="vfVignette"></div>
+            <div class="vf-grid" id="vfGrid"></div>
+            <div class="vf-focus"></div>
+
+            <div class="vf-hud-top">
+              <span class="vf-pill" id="liveBadge">OFFLINE</span>
+              <span class="vf-pill" id="liveStats">00:00 • 0 viewers</span>
+            </div>
+
+            <div class="reactions-layer" id="reactionsLayer"></div>
+
+            <div class="vf-hud-bottom" id="dslrHud">
+              <span id="hudAperture">f/2.8</span>
+              <span id="hudShutter">1/125s</span>
+              <span id="hudIso">ISO 200</span>
+              <span id="hudEv">EV 0.0</span>
+            </div>
+          </div>
+
+          <div class="transport" style="max-width:none;">
+            <div class="transport-buttons">
+              <button type="button" id="capturePhotoBtn" class="btn-shutter">📸 Capture Photo</button>
+              <button type="button" id="goLiveBtn" class="btn-live">● Go Live</button>
+            </div>
+            <div class="react-row" id="reactButtons" aria-label="Live Reactions">
+              <button type="button" class="react-btn" data-emoji="❤️">❤️</button>
+              <button type="button" class="react-btn" data-emoji="🔥">🔥</button>
+              <button type="button" class="react-btn" data-emoji="👏">👏</button>
+              <button type="button" class="react-btn" data-emoji="🎉">🎉</button>
+            </div>
+          </div>
+
+          <div class="preset-row" id="dslrFilterPresets" role="group" aria-label="DSLR Filters">
+            <button type="button" class="chip-btn active" data-filter="none">Natural</button>
+            <button type="button" class="chip-btn" data-filter="contrast(1.12) saturate(1.22)">Portrait</button>
+            <button type="button" class="chip-btn" data-filter="contrast(1.25) saturate(0.85) sepia(0.2)">Cinematic</button>
+            <button type="button" class="chip-btn" data-filter="grayscale(1) contrast(1.28)">B&amp;W Film</button>
+            <button type="button" class="chip-btn" data-filter="sepia(0.4) saturate(1.38) brightness(1.04)">Golden Hour</button>
+            <button type="button" class="chip-btn" data-filter="hue-rotate(190deg) saturate(0.95) contrast(1.08)">Cool Studio</button>
+          </div>
+
+          <div class="effects-grid">
+            <div class="control-box">
+              <div class="control-label">
+                <span>Exposure (EV)</span>
+                <span class="control-value" id="evVal">0.0</span>
+              </div>
+              <input type="range" id="evSlider" min="-1.0" max="1.0" step="0.1" value="0" />
+            </div>
+
+            <div class="control-box">
+              <div class="control-label">
+                <span>Aperture / Depth</span>
+                <span class="control-value" id="apertureVal">f/2.8</span>
+              </div>
+              <input type="range" id="apertureSlider" min="0" max="5" step="1" value="2" />
+            </div>
+
+            <div class="control-box">
+              <div class="control-label">
+                <span>ISO Sensitivity</span>
+                <span class="control-value" id="isoVal">ISO 200</span>
+              </div>
+              <input type="range" id="isoSlider" min="0" max="5" step="1" value="1" />
+            </div>
+          </div>
+
+          <div>
+            <div class="list-heading" style="margin-bottom:6px;">Captured Shots</div>
+            <div class="captures-strip" id="capturesStrip">
+              <span class="section-sub" id="noCapturesHint">No photos captured yet — press Capture Photo!</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="live-side-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">Live Broadcast Chat</div>
+              <div class="section-sub" id="liveChatStatus">Tap Go Live to start a preview stream.</div>
+            </div>
+          </div>
+
+          <div class="live-chat-list" id="liveChatList">
+            <div class="live-msg"><strong>System</strong>Welcome to Live Studio! Start camera or use demo mode, then press Go Live.</div>
+          </div>
+
+          <form class="chat-input-bar" id="liveChatForm">
+            <input
+              type="text"
+              id="liveChatInput"
+              class="text-input"
+              placeholder="Say something live..."
+              maxlength="160"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-primary">Send</button>
+          </form>
+
+          <div class="demo-note">
+            Local preview mode: live timer, viewer count, and reactions run in your browser for testing. Real streaming to other phones needs a server/service (like LiveKit or YouTube Live).
+          </div>
+        </aside>
+      </div>
+    </section>
+    <!-- PART 9: Admin Dashboard (Owner: Bilal Ghouri) -->
+    <section id="adminView" class="hidden" aria-label="BGCAP Admin Dashboard">
+      <div class="effects-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">BGCAP Admin Panel — Bilal Ghouri</div>
+            <div class="section-sub">Owner dashboard to monitor app activity, manage friends/groups, and send announcements.</div>
+          </div>
+          <span class="badge">Owner / Admin</span>
+        </div>
+
+        <div class="admin-stats">
+          <div class="stat-tile">
+            <div class="stat-num" id="statFriends">0</div>
+            <div class="stat-label">Friends</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="statGroups">0</div>
+            <div class="stat-label">Groups</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="statMessages">0</div>
+            <div class="stat-label">Chat Messages</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="statCaptures">0</div>
+            <div class="stat-label">DSLR Captures</div>
+          </div>
+        </div>
+
+        <form class="text-input-row" id="adminAnnounceForm">
+          <input
+            type="text"
+            id="adminAnnounceInput"
+            class="text-input"
+            placeholder="Send an admin announcement to all groups & live chat..."
+            maxlength="180"
+          />
+          <button type="submit" class="btn-primary">Post Announcement</button>
+        </form>
+
+        <div class="trim-grid">
+          <div class="control-box">
+            <div class="section-title" style="font-size:13px;">Manage Friends</div>
+            <div id="adminFriendsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <div class="control-box">
+            <div class="section-title" style="font-size:13px;">Manage Groups</div>
+            <div id="adminGroupsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+        </div>
+
+        <div class="demo-note">
+          Local admin preview: Bilal Ghouri is set as the owner inside this demo. Before publishing to Google Play Store, connect real Admin login (Firebase Authentication) so only you can access this panel.
+        </div>
+      </div>
+    </section>
+    <!-- PART 10: Facebook-Style Feed & Stories (Step 7) -->
+    <section id="feedView" class="hidden" aria-label="BGCAP Social Feed">
+      <div class="feed-wrap">
+        <div class="safety-banner">
+          <span>🛡️ <strong>Family-Safe Privacy (No 18+):</strong> Explicit or adult photos/videos are strictly blocked on BGCAP.</span>
+          <span style="font-weight:700;">Active</span>
+        </div>
+        <div class="post-card">
+          <div class="section-head">
+            <div class="section-title">Stories</div>
+            <span class="section-sub" id="storyBanner">Tap a story to view status</span>
+          </div>
+          <div class="stories-row" id="storiesRow"></div>
+        </div>
+
+        <form class="post-card" id="createPostForm">
+          <div class="section-title" style="font-size:14px;">Create Post</div>
+          <textarea
+            id="postTextInput"
+            class="text-input"
+            rows="2"
+            placeholder="What's on your mind, Bilal?"
+            maxlength="320"
+            style="resize:vertical;font-family:inherit;"
+          ></textarea>
+          <div class="section-head">
+            <label class="member-check">
+              <input type="checkbox" id="attachEditCheck" />
+              Attach current BGCAP edit summary
+            </label>
+            <button type="submit" class="btn-primary">Post</button>
+          </div>
+        </form>
+
+        <div id="feedList" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+        <div class="demo-note">
+          Local feed preview: posts, likes, and comments save in your browser so you can test the Facebook-style flow right away.
+        </div>
+      </div>
+    </section>
+    <!-- PART 12: TikTok-Style Reels / For You (Step 8) -->
+    <section id="reelsView" class="hidden" aria-label="BGCAP TikTok-Style Reels">
+      <div class="reels-wrap">
+        <div class="safety-banner">
+          <span>🛡️ <strong>18+ Block ON</strong> — Family-safe reels only.</span>
+          <span id="reelIndexLabel">1 / 3</span>
+        </div>
+
+        <div class="reel-card" id="reelCard">
+          <div class="reel-bg" id="reelBg"></div>
+          <div class="reel-overlay">
+            <div class="reel-info">
+              <div class="reel-author-row">
+                <strong id="reelAuthor">@bilal_ghouri</strong>
+                <button type="button" class="reel-follow-btn" id="reelFollowBtn">Follow</button>
+              </div>
+              <div id="reelCaption" style="font-size:14px;line-height:1.35;"></div>
+              <div id="reelMusic" style="font-size:12px;color:#cbd5e1;"></div>
+            </div>
+
+            <div class="reel-actions">
+              <button type="button" class="reel-icon-btn" id="reelLikeBtn" title="Like">
+                <span id="reelLikeIcon">🤍</span>
+                <small id="reelLikeCount">0</small>
+              </button>
+              <button type="button" class="reel-icon-btn" id="reelSaveBtn" title="Save">
+                <span id="reelSaveIcon">🔖</span>
+                <small id="reelSaveCount">0</small>
+              </button>
+              <button type="button" class="reel-icon-btn" id="reelShareBtn" title="Share to Chat">
+                <span>↗</span>
+                <small>Share</small>
+              </button>
+              <button type="button" class="reel-icon-btn" id="reelReportBtn" title="Report 18+ / Unsafe">
+                <span>🚩</span>
+                <small>Report</small>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport" style="max-width:none;">
+          <button type="button" id="reelPrevBtn">⬆ Previous Reel</button>
+          <button type="button" id="reelNextBtn" class="btn-primary">⬇ Next Reel</button>
+        </div>
+
+        <div class="demo-note" id="reelStatusNote">
+          TikTok-style preview: Like, Follow, Save, Share to Chat, or Report any unsafe content.
+        </div>
+      </div>
+    </section>
+    <!-- PART 14: AI Studio — Text-to-Voice, Text-to-Image, Text-to-Video (Step 9) -->
+    <section id="aiView" class="hidden" aria-label="BGCAP AI Studio">
+      <div class="ai-grid">
+        <!-- Text to Voice -->
+        <div class="ai-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">🎙️ AI Text to Voice</div>
+              <div class="section-sub">Type a script and hear your browser speak it live.</div>
+            </div>
+            <span class="badge">Live</span>
+          </div>
+
+          <textarea
+            id="ttsInput"
+            class="text-input"
+            rows="3"
+            placeholder="Type your voiceover script here..."
+            maxlength="300"
+            style="resize:vertical;font-family:inherit;"
+          >Assalam-o-Alaikum! Welcome to BGCAP by Bilal Ghouri.</textarea>
+
+          <select id="ttsVoiceSelect" class="select-input" aria-label="Voice Selection"></select>
+
+          <div class="trim-grid">
+            <div class="control-box">
+              <div class="control-label">
+                <span>Speed</span>
+                <span class="control-value" id="ttsRateVal">1.0x</span>
+              </div>
+              <input type="range" id="ttsRateSlider" min="0.6" max="1.6" step="0.1" value="1" />
+            </div>
+            <div class="control-box">
+              <div class="control-label">
+                <span>Pitch</span>
+                <span class="control-value" id="ttsPitchVal">1.0</span>
+              </div>
+              <input type="range" id="ttsPitchSlider" min="0.6" max="1.5" step="0.1" value="1" />
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <button type="button" id="ttsSpeakBtn" class="btn-primary">▶ Speak Voice</button>
+            <button type="button" id="ttsStopBtn">■ Stop</button>
+          </div>
+          <div class="section-sub" id="ttsStatus">Ready to speak!</div>
+        </div>
+
+        <!-- Text to Image -->
+        <div class="ai-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">🖼️ AI Text to Image</div>
+              <div class="section-sub">Generate a styled artwork card from any prompt and download PNG.</div>
+            </div>
+            <span class="badge">Preview</span>
+          </div>
+
+          <input
+            type="text"
+            id="ttiPromptInput"
+            class="text-input"
+            placeholder="e.g. Futuristic neon city at sunset"
+            maxlength="100"
+            value="Neon sunset mountains over calm lake"
+          />
+
+          <div class="preset-row" id="ttiStyleButtons" role="group" aria-label="Image Style">
+            <button type="button" class="chip-btn active" data-style="neon">Neon</button>
+            <button type="button" class="chip-btn" data-style="golden">Golden Hour</button>
+            <button type="button" class="chip-btn" data-style="cinema">Cinematic</button>
+            <button type="button" class="chip-btn" data-style="minimal">Minimal</button>
+          </div>
+
+          <canvas id="ttiCanvas" class="ai-canvas" width="960" height="540"></canvas>
+
+          <div class="top-actions">
+            <button type="button" id="ttiGenBtn" class="btn-primary">✨ Generate Image</button>
+            <button type="button" id="ttiDownloadBtn">Download PNG</button>
+          </div>
+        </div>
+
+        <!-- Text to Video -->
+        <div class="ai-card wide">
+          <div class="section-head">
+            <div>
+              <div class="section-title">🎬 AI Text to Video</div>
+              <div class="section-sub">Turn a short prompt/script into an animated motion-text video preview with optional voiceover.</div>
+            </div>
+            <span class="badge">Preview</span>
+          </div>
+
+          <div class="text-input-row">
+            <input
+              type="text"
+              id="ttvPromptInput"
+              class="text-input"
+              placeholder="Write your short video script (e.g. Create amazing reels with BGCAP)"
+              maxlength="120"
+              value="Create amazing family-safe reels with BGCAP Studio"
+            />
+            <select id="ttvMoodSelect" class="select-input" style="max-width:160px;" aria-label="Video Mood">
+              <option value="epic">Epic Blue</option>
+              <option value="sunset">Sunset Glow</option>
+              <option value="neon">Neon Pulse</option>
+              <option value="calm">Calm Emerald</option>
+            </select>
+            <select id="ttvDurationSelect" class="select-input" style="max-width:110px;" aria-label="Video Duration">
+              <option value="6">6s</option>
+              <option value="9" selected>9s</option>
+              <option value="12">12s</option>
+            </select>
+          </div>
+
+          <canvas id="ttvCanvas" class="ai-canvas" width="960" height="540"></canvas>
+
+          <div class="transport" style="max-width:640px;margin:0 auto;">
+            <div class="transport-buttons">
+              <button type="button" id="ttvGenBtn" class="btn-primary">▶ Generate &amp; Play Video</button>
+              <button type="button" id="ttvPauseBtn">⏸ Pause</button>
+              <label class="member-check">
+                <input type="checkbox" id="ttvVoiceCheck" checked />
+                Sync Voice
+              </label>
+            </div>
+            <span class="time-readout" id="ttvTimer">00:00.0 <span>/ 00:09.0</span></span>
+          </div>
+
+          <div class="demo-note">
+            Honest note: <strong>Text to Voice</strong> uses your browser's real speech engine right now. <strong>Text to Image</strong> and <strong>Text to Video</strong> generate instant local preview art/animations here — to connect real cloud AI models (like Imagen or Veo) for your Play Store launch, add a backend API key later.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PART 13: Login / Logout Modal (Google or Phone Number) -->
+  <div class="modal-backdrop hidden" id="authModal" role="dialog" aria-modal="true" aria-label="BGCAP Account Login">
+    <div class="modal-box">
+      <div class="section-head">
+        <div>
+          <div class="section-title" id="authModalTitle">Sign in to BGCAP</div>
+          <div class="section-sub">Login with Google or your mobile number.</div>
+        </div>
+        <button type="button" id="closeAuthModalBtn" style="padding:5px 9px;">✕</button>
+      </div>
+
+      <div id="authLoggedOutView" style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" class="btn-google" id="googleLoginBtn">
+          Continue with Google
+        </button>
+
+        <div style="text-align:center;font-size:11px;color:var(--muted);">— OR —</div>
+
+        <form id="phoneLoginForm" style="display:flex;flex-direction:column;gap:8px;">
+          <input type="tel" id="phoneInput" class="text-input" placeholder="+92 300 1234567" maxlength="18" required />
+          <button type="submit" class="btn-primary" id="sendOtpBtn">Send Demo OTP</button>
+        </form>
+
+        <form id="otpVerifyForm" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="demo-note" id="otpPreviewHint"></div>
+          <input type="text" id="otpInput" class="text-input" placeholder="Enter 6-digit code" maxlength="6" required />
+          <button type="submit" class="btn-primary">Verify &amp; Login</button>
+        </form>
+      </div>
+
+      <div id="authLoggedInView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="admin-row">
+          <div>
+            <div style="font-weight:700;" id="authUserName">Bilal Ghouri</div>
+            <div style="font-size:11px;color:var(--muted);" id="authUserMethod">Signed in with Google</div>
+          </div>
+          <span class="badge">Active</span>
+        </div>
+        <button type="button" class="btn-danger" id="logoutBtn" style="width:100%;justify-content:center;padding:9px;">Log Out</button>
+      </div>
+
+      <div class="demo-note">
+        Demo login saves your session locally in this browser. For real Google &amp; SMS OTP login on Play Store, connect Firebase Authentication later.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---- App State ----
+    const DEMO_DURATION = 12;
+    let mode = 'demo'; // 'demo' or 'video'
+    let duration = DEMO_DURATION;
+    let currentTime = 0;
+    let trimStart = 0;
+    let trimEnd = DEMO_DURATION;
+    let isPlaying = false;
+    let rafId = null;
+    let lastFrameTs = 0;
+    let activeObjectUrl = null;
+    let isScrubbing = false;
+    let activeFilter = 'none';
+    let brightness = 100;
+    let contrast = 100;
+    let playbackSpeed = 1;
+    let overlayPos = 'bottom';
+    let overlayColor = '#ffffff';
+    let overlaySize = 28;
+    let overlayHasBg = true;
+    let activeRatio = '16-9';
+    let camStream = null;
+    let camFacing = 'user';
+    let dslrDemoRaf = null;
+    let dslrMode = 'demo'; // 'demo' or 'camera'
+    let dslrFilter = 'none';
+    let dslrEv = 0;
+    const APERTURES = ['f/1.4', 'f/1.8', 'f/2.8', 'f/4.0', 'f/5.6', 'f/8.0'];
+    const ISOS = [100, 200, 400, 800, 1600, 3200];
+    let apertureIdx = 2;
+    let isoIdx = 1;
+    let gridOn = true;
+    let isLive = false;
+    let liveSeconds = 0;
+    let liveViewers = 0;
+    let liveTimerId = null;
+    let captureCount = 0;
+    let stickerSize = 42;
+    let stickerFx = 'bounce';
+    let placedStickers = [];
+    const FEED_STORAGE_KEY = 'bgcap_feed_v1';
+    const AUTH_STORAGE_KEY = 'bgcap_auth_v1';
+    let currentUser = { name: 'Bilal Ghouri', method: 'Owner (Local)', contact: 'bilal@bgcap.app' };
+    let pendingOtp = '';
+    let pendingPhone = '';
+    const BLOCKED_18_WORDS = ['18+', 'nsfw', 'porn', 'xxx', 'nude', 'naked', 'sex', 'adult only'];
+    let reportedCount = 0;
+    let currentReelIdx = 0;
+    const reelsData = [
+      {
+        id: 'r1',
+        author: '@bilal_ghouri',
+        caption: 'BGCAP (Bilal Ghouri Cap) launch preview! Family-safe edits & DSLR filters 🎬',
+        music: '♪ Original Sound — BGCAP Studio',
+        gradient: 'linear-gradient(160deg, #0f172a, #0284c7 48%, #7c3aed)',
+        likes: 128,
+        liked: false,
+        saves: 34,
+        saved: false,
+        following: true
+      },
+      {
+        id: 'r2',
+        author: '@sara_reels',
+        caption: 'Golden Hour Sunset DSLR look in 9:16 Reels mode ✨',
+        music: '♪ Peaceful Evening — Lo-Fi Mix',
+        gradient: 'linear-gradient(160deg, #431407, #ea580c 45%, #db2777)',
+        likes: 94,
+        liked: false,
+        saves: 21,
+        saved: false,
+        following: false
+      },
+      {
+        id: 'r3',
+        author: '@ali_edits',
+        caption: 'Slow-motion 0.5x transition test with Bounce stickers 🔥',
+        music: '♪ Clean Beat — Creator Pack',
+        gradient: 'linear-gradient(160deg, #064e3b, #0d9488 50%, #1d4ed8)',
+        likes: 67,
+        liked: false,
+        saves: 15,
+        saved: false,
+        following: false
+      }
+    ];
+    // Standard daily prayer timetable for Bhalwal, Pakistan (24h HH:MM)
+    const NAMAZ_SCHEDULE = [
+      { name: 'Fajr', time: '05:35' },
+      { name: 'Dhuhr', time: '12:12' },
+      { name: 'Asr', time: '15:18' },
+      { name: 'Maghrib', time: '17:04' },
+      { name: 'Isha', time: '18:28' }
+    ];
+    let feedPosts = [
+      {
+        id: 'p1',
+        author: 'Bilal Ghouri',
+        time: 'Just now',
+        text: 'Welcome to BGCAP (Bilal Ghouri Cap)! 🎉 Ab video editing, DSLR filters, Live, chatting aur feed sab aik hi app mein.',
+        editSummary: '',
+        likes: 14,
+        liked: false,
+        showComments: false,
+        comments: [
+          { author: 'Ali Khan', text: 'Zabardast app banayi hai bhai!' }
+        ]
+      },
+      {
+        id: 'p2',
+        author: 'Sara Ahmed',
+        time: '10m ago',
+        text: 'Golden Hour DSLR filter ke saath mera naya 9:16 reel ready hai!',
+        editSummary: 'Sunset Reel | Trim 00:00.0–00:12.0 | Warm | 1x | 9:16',
+        likes: 9,
+        liked: false,
+        showComments: false,
+        comments: []
+      }
+    ];
+    const STORAGE_KEY = 'bgcap_social_v1';
+    let activeChat = { type: 'friend', id: 'f1' };
+    let socialData = {
+      friends: [
+        { id: 'f1', name: 'Ali Khan', handle: '@ali_edits' },
+        { id: 'f2', name: 'Sara Ahmed', handle: '@sara_reels' }
+      ],
+      groups: [
+        { id: 'g1', name: 'Reels Creators', memberIds: ['f1', 'f2'] }
+      ],
+      messages: {
+        'friend:f1': [
+          { from: 'Ali Khan', text: 'Hey! Naya filter try kiya?', time: '12:10', me: false }
+        ],
+        'friend:f2': [
+          { from: 'Sara Ahmed', text: 'Mera 9:16 video trim ho gaya!', time: '12:14', me: false }
+        ],
+        'group:g1': [
+          { from: 'Ali Khan', text: 'Sab apna edited clip yahan share karo!', time: '12:15', me: false }
+        ]
+      }
+    };
+
+    // ---- DOM Elements ----
+    const demoCanvas = document.getElementById('demoCanvas');
+    const ctx = demoCanvas.getContext('2d');
+    const videoPlayer = document.getElementById('videoPlayer');
+    const videoInput = document.getElementById('videoInput');
+    const demoBtn = document.getElementById('demoBtn');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const resetTrimBtn = document.getElementById('resetTrimBtn');
+    const sourcePill = document.getElementById('sourcePill');
+    const trackLabel = document.getElementById('trackLabel');
+    const timeReadout = document.getElementById('timeReadout');
+    const timelineWrap = document.getElementById('timelineWrap');
+    const ruler = document.getElementById('ruler');
+    const trimMaskLeft = document.getElementById('trimMaskLeft');
+    const trimMaskRight = document.getElementById('trimMaskRight');
+    const playhead = document.getElementById('playhead');
+    const trimStartSlider = document.getElementById('trimStartSlider');
+    const trimEndSlider = document.getElementById('trimEndSlider');
+    const trimStartVal = document.getElementById('trimStartVal');
+    const trimEndVal = document.getElementById('trimEndVal');
+    const statusToast = document.getElementById('statusToast');
+    const filterPresets = document.getElementById('filterPresets');
+    const brightnessSlider = document.getElementById('brightnessSlider');
+    const contrastSlider = document.getElementById('contrastSlider');
+    const brightnessVal = document.getElementById('brightnessVal');
+    const contrastVal = document.getElementById('contrastVal');
+    const speedButtons = document.getElementById('speedButtons');
+    const speedVal = document.getElementById('speedVal');
+    const resetEffectsBtn = document.getElementById('resetEffectsBtn');
+    const overlayLayer = document.getElementById('overlayLayer');
+    const overlayText = document.getElementById('overlayText');
+    const overlayInput = document.getElementById('overlayInput');
+    const textSizeSlider = document.getElementById('textSizeSlider');
+    const textSizeVal = document.getElementById('textSizeVal');
+    const textPosButtons = document.getElementById('textPosButtons');
+    const textPosVal = document.getElementById('textPosVal');
+    const textColorButtons = document.getElementById('textColorButtons');
+    const textColorVal = document.getElementById('textColorVal');
+    const textBgToggle = document.getElementById('textBgToggle');
+    const clearTextBtn = document.getElementById('clearTextBtn');
+    const tabEditorBtn = document.getElementById('tabEditorBtn');
+    const tabSocialBtn = document.getElementById('tabSocialBtn');
+    const editorView = document.getElementById('editorView');
+    const socialView = document.getElementById('socialView');
+    const previewScreen = document.getElementById('previewScreen');
+    const ratioButtons = document.getElementById('ratioButtons');
+    const exportPngBtn = document.getElementById('exportPngBtn');
+    const toggleAddFriendBtn = document.getElementById('toggleAddFriendBtn');
+    const toggleAddGroupBtn = document.getElementById('toggleAddGroupBtn');
+    const addFriendForm = document.getElementById('addFriendForm');
+    const friendNameInput = document.getElementById('friendNameInput');
+    const friendHandleInput = document.getElementById('friendHandleInput');
+    const addGroupForm = document.getElementById('addGroupForm');
+    const groupNameInput = document.getElementById('groupNameInput');
+    const groupMemberChecks = document.getElementById('groupMemberChecks');
+    const friendsList = document.getElementById('friendsList');
+    const groupsList = document.getElementById('groupsList');
+    const chatAvatar = document.getElementById('chatAvatar');
+    const chatTitle = document.getElementById('chatTitle');
+    const chatSubtitle = document.getElementById('chatSubtitle');
+    const messagesArea = document.getElementById('messagesArea');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const shareEditBtn = document.getElementById('shareEditBtn');
+    const tabStudioBtn = document.getElementById('tabStudioBtn');
+    const studioView = document.getElementById('studioView');
+    const startCamBtn = document.getElementById('startCamBtn');
+    const flipCamBtn = document.getElementById('flipCamBtn');
+    const gridToggleBtn = document.getElementById('gridToggleBtn');
+    const dslrDemoCanvas = document.getElementById('dslrDemoCanvas');
+    const dslrCtx = dslrDemoCanvas.getContext('2d');
+    const dslrVideo = document.getElementById('dslrVideo');
+    const vfGrid = document.getElementById('vfGrid');
+    const vfVignette = document.getElementById('vfVignette');
+    const liveBadge = document.getElementById('liveBadge');
+    const liveStats = document.getElementById('liveStats');
+    const reactionsLayer = document.getElementById('reactionsLayer');
+    const hudAperture = document.getElementById('hudAperture');
+    const hudShutter = document.getElementById('hudShutter');
+    const hudIso = document.getElementById('hudIso');
+    const hudEv = document.getElementById('hudEv');
+    const capturePhotoBtn = document.getElementById('capturePhotoBtn');
+    const goLiveBtn = document.getElementById('goLiveBtn');
+    const reactButtons = document.getElementById('reactButtons');
+    const dslrFilterPresets = document.getElementById('dslrFilterPresets');
+    const evSlider = document.getElementById('evSlider');
+    const evVal = document.getElementById('evVal');
+    const apertureSlider = document.getElementById('apertureSlider');
+    const apertureVal = document.getElementById('apertureVal');
+    const isoSlider = document.getElementById('isoSlider');
+    const isoVal = document.getElementById('isoVal');
+    const capturesStrip = document.getElementById('capturesStrip');
+    const noCapturesHint = document.getElementById('noCapturesHint');
+    const liveChatStatus = document.getElementById('liveChatStatus');
+    const liveChatList = document.getElementById('liveChatList');
+    const liveChatForm = document.getElementById('liveChatForm');
+    const liveChatInput = document.getElementById('liveChatInput');
+    const tabAdminBtn = document.getElementById('tabAdminBtn');
+    const adminView = document.getElementById('adminView');
+    const stickerLayer = document.getElementById('stickerLayer');
+    const emojiPicker = document.getElementById('emojiPicker');
+    const clearStickersBtn = document.getElementById('clearStickersBtn');
+    const stickerSizeSlider = document.getElementById('stickerSizeSlider');
+    const stickerSizeVal = document.getElementById('stickerSizeVal');
+    const stickerFxButtons = document.getElementById('stickerFxButtons');
+    const stickerFxVal = document.getElementById('stickerFxVal');
+    const statFriends = document.getElementById('statFriends');
+    const statGroups = document.getElementById('statGroups');
+    const statMessages = document.getElementById('statMessages');
+    const statCaptures = document.getElementById('statCaptures');
+    const adminAnnounceForm = document.getElementById('adminAnnounceForm');
+    const adminAnnounceInput = document.getElementById('adminAnnounceInput');
+    const adminFriendsList = document.getElementById('adminFriendsList');
+    const adminGroupsList = document.getElementById('adminGroupsList');
+    const tabFeedBtn = document.getElementById('tabFeedBtn');
+    const feedView = document.getElementById('feedView');
+    const storiesRow = document.getElementById('storiesRow');
+    const storyBanner = document.getElementById('storyBanner');
+    const createPostForm = document.getElementById('createPostForm');
+    const postTextInput = document.getElementById('postTextInput');
+    const attachEditCheck = document.getElementById('attachEditCheck');
+    const feedList = document.getElementById('feedList');
+    const tabReelsBtn = document.getElementById('tabReelsBtn');
+    const reelsView = document.getElementById('reelsView');
+    const reelIndexLabel = document.getElementById('reelIndexLabel');
+    const reelBg = document.getElementById('reelBg');
+    const reelAuthor = document.getElementById('reelAuthor');
+    const reelFollowBtn = document.getElementById('reelFollowBtn');
+    const reelCaption = document.getElementById('reelCaption');
+    const reelMusic = document.getElementById('reelMusic');
+    const reelLikeBtn = document.getElementById('reelLikeBtn');
+    const reelLikeIcon = document.getElementById('reelLikeIcon');
+    const reelLikeCount = document.getElementById('reelLikeCount');
+    const reelSaveBtn = document.getElementById('reelSaveBtn');
+    const reelSaveIcon = document.getElementById('reelSaveIcon');
+    const reelSaveCount = document.getElementById('reelSaveCount');
+    const reelShareBtn = document.getElementById('reelShareBtn');
+    const reelReportBtn = document.getElementById('reelReportBtn');
+    const reelPrevBtn = document.getElementById('reelPrevBtn');
+    const reelNextBtn = document.getElementById('reelNextBtn');
+    const reelStatusNote = document.getElementById('reelStatusNote');
+    const namazCountdown = document.getElementById('namazCountdown');
+    const namazTimesRow = document.getElementById('namazTimesRow');
+    const authBtn = document.getElementById('authBtn');
+    const authModal = document.getElementById('authModal');
+    const closeAuthModalBtn = document.getElementById('closeAuthModalBtn');
+    const authLoggedOutView = document.getElementById('authLoggedOutView');
+    const authLoggedInView = document.getElementById('authLoggedInView');
+    const googleLoginBtn = document.getElementById('googleLoginBtn');
+    const phoneLoginForm = document.getElementById('phoneLoginForm');
+    const phoneInput = document.getElementById('phoneInput');
+    const otpVerifyForm = document.getElementById('otpVerifyForm');
+    const otpPreviewHint = document.getElementById('otpPreviewHint');
+    const otpInput = document.getElementById('otpInput');
+    const authUserName = document.getElementById('authUserName');
+    const authUserMethod = document.getElementById('authUserMethod');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const tabAiBtn = document.getElementById('tabAiBtn');
+    const aiView = document.getElementById('aiView');
+    const ttsInput = document.getElementById('ttsInput');
+    const ttsVoiceSelect = document.getElementById('ttsVoiceSelect');
+    const ttsRateSlider = document.getElementById('ttsRateSlider');
+    const ttsPitchSlider = document.getElementById('ttsPitchSlider');
+    const ttsRateVal = document.getElementById('ttsRateVal');
+    const ttsPitchVal = document.getElementById('ttsPitchVal');
+    const ttsSpeakBtn = document.getElementById('ttsSpeakBtn');
+    const ttsStopBtn = document.getElementById('ttsStopBtn');
+    const ttsStatus = document.getElementById('ttsStatus');
+    const ttiPromptInput = document.getElementById('ttiPromptInput');
+    const ttiStyleButtons = document.getElementById('ttiStyleButtons');
+    const ttiCanvas = document.getElementById('ttiCanvas');
+    const ttiCtx = ttiCanvas.getContext('2d');
+    const ttiGenBtn = document.getElementById('ttiGenBtn');
+    const ttiDownloadBtn = document.getElementById('ttiDownloadBtn');
+    const ttvPromptInput = document.getElementById('ttvPromptInput');
+    const ttvMoodSelect = document.getElementById('ttvMoodSelect');
+    const ttvDurationSelect = document.getElementById('ttvDurationSelect');
+    const ttvCanvas = document.getElementById('ttvCanvas');
+    const ttvCtx = ttvCanvas.getContext('2d');
+    const ttvGenBtn = document.getElementById('ttvGenBtn');
+    const ttvPauseBtn = document.getElementById('ttvPauseBtn');
+    const ttvVoiceCheck = document.getElementById('ttvVoiceCheck');
+    const ttvTimer = document.getElementById('ttvTimer');
+
+    // ---- Helpers ----
+    function formatTime(sec) {
+      const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
+      const mins = Math.floor(safe / 60);
+      const rem = safe - mins * 60;
+      return `${String(mins).padStart(2, '0')}:${rem.toFixed(1).padStart(4, '0')}`;
+    }
+
+    function setStatus(msg) {
+      statusToast.textContent = msg;
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function updateRuler() {
+      const steps = 4;
+      const labels = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = (duration * i) / steps;
+        labels.push(`<span>${t.toFixed(t >= 10 || i === 0 ? 0 : 1)}s</span>`);
+      }
+      ruler.innerHTML = labels.join('');
+    }
+
+    function syncTrimSliders() {
+      const minGap = Math.min(0.5, duration * 0.1);
+      trimStartSlider.max = Math.max(0, duration - minGap).toFixed(1);
+      trimEndSlider.min = minGap.toFixed(1);
+      trimEndSlider.max = duration.toFixed(1);
+
+      trimStartSlider.value = trimStart.toFixed(1);
+      trimEndSlider.value = trimEnd.toFixed(1);
+      trimStartVal.textContent = formatTime(trimStart);
+      trimEndVal.textContent = formatTime(trimEnd);
+    }
+
+    function updateUI() {
+      const safeDur = Math.max(0.01, duration);
+      const startPct = (trimStart / safeDur) * 100;
+      const endPct = ((safeDur - trimEnd) / safeDur) * 100;
+      const playPct = (currentTime / safeDur) * 100;
+
+      trimMaskLeft.style.width = `${Math.max(0, Math.min(100, startPct))}%`;
+      trimMaskRight.style.width = `${Math.max(0, Math.min(100, endPct))}%`;
+
+      // Position playhead inside timeline padding (12px left/right)
+      const trackRect = timelineWrap.querySelector('.track').getBoundingClientRect();
+      const wrapRect = timelineWrap.getBoundingClientRect();
+      const trackLeft = trackRect.left - wrapRect.left;
+      const clampedPlay = Math.max(0, Math.min(100, playPct)) / 100;
+      playhead.style.left = `${trackLeft + clampedPlay * trackRect.width}px`;
+
+      timeReadout.innerHTML = `${formatTime(currentTime)} <span>/ ${formatTime(duration)}</span>`;
+      playPauseBtn.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+    }
+
+    // ---- Demo Canvas Renderer ----
+    function drawDemoFrame(t) {
+      const w = demoCanvas.width;
+      const h = demoCanvas.height;
+      const progress = t / DEMO_DURATION;
+
+      // Sky gradient shifts slightly over time
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, `hsl(${215 + Math.sin(progress * Math.PI * 2) * 15}, 70%, 16%)`);
+      sky.addColorStop(0.55, `hsl(${280 + Math.cos(progress * Math.PI * 2) * 20}, 55%, 30%)`);
+      sky.addColorStop(1, '#121226');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Moving sun
+      const sunX = w * (0.18 + progress * 0.64);
+      const sunY = h * (0.48 - Math.sin(progress * Math.PI) * 0.22);
+      const glow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 150);
+      glow.addColorStop(0, 'rgba(255, 210, 125, 0.95)');
+      glow.addColorStop(0.4, 'rgba(255, 110, 140, 0.45)');
+      glow.addColorStop(1, 'rgba(255, 110, 140, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 150, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fff0c4';
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 44, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Layered moving waves / hills
+      for (let layer = 0; layer < 3; layer++) {
+        ctx.beginPath();
+        const baseY = h * (0.64 + layer * 0.11);
+        ctx.moveTo(0, h);
+        for (let x = 0; x <= w; x += 24) {
+          const y =
+            baseY +
+            Math.sin(x * 0.008 + t * (0.9 + layer * 0.4) + layer * 2) * (16 + layer * 5) +
+            Math.cos(x * 0.015 - t * 0.6) * 6;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        const colors = ['#1e2952', '#17385a', '#0c4f6e'];
+        ctx.fillStyle = colors[layer];
+        ctx.fill();
+      }
+
+      // Subtle floating particles
+      for (let i = 0; i < 16; i++) {
+        const px = ((i * 89 + t * (28 + (i % 4) * 10)) % (w + 40)) - 20;
+        const py = h * 0.2 + Math.sin(t * 1.3 + i) * 60 + (i % 5) * 35;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.beginPath();
+        ctx.arc(px, py, 2 + (i % 3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // On-frame badge text
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.fillRect(28, h - 78, 250, 48);
+      ctx.fillStyle = '#00d9f5';
+      ctx.fillRect(28, h - 78, 5, 48);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 20px system-ui, sans-serif';
+      ctx.fillText(`Demo Scene • ${formatTime(t)}`, 48, h - 47);
+    }
+
+    // ---- Playback Engine ----
+    function seekTo(timeSec) {
+      currentTime = Math.max(0, Math.min(duration, timeSec));
+      if (mode === 'video') {
+        videoPlayer.currentTime = currentTime;
+      } else {
+        drawDemoFrame(currentTime);
+      }
+      updateUI();
+    }
+
+    function pausePlayback() {
+      isPlaying = false;
+      stopLoop();
+      if (mode === 'video') {
+        videoPlayer.pause();
+      }
+      updateUI();
+    }
+
+    function loop(ts) {
+      if (!isPlaying) return;
+
+      if (mode === 'demo') {
+        const dt = (ts - lastFrameTs) / 1000;
+        lastFrameTs = ts;
+        currentTime += dt * playbackSpeed;
+        if (currentTime >= trimEnd) {
+          currentTime = trimStart;
+        }
+        drawDemoFrame(currentTime);
+      } else {
+        currentTime = videoPlayer.currentTime;
+        if (currentTime >= trimEnd) {
+          videoPlayer.currentTime = trimStart;
+          currentTime = trimStart;
+        }
+      }
+
+      updateUI();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startPlayback() {
+      if (currentTime < trimStart || currentTime >= trimEnd) {
+        seekTo(trimStart);
+      }
+      isPlaying = true;
+      lastFrameTs = performance.now();
+
+      if (mode === 'video') {
+        videoPlayer.playbackRate = playbackSpeed;
+        videoPlayer.play().catch(() => {
+          pausePlayback();
+          setStatus('Browser paused playback. Tap Play again to start.');
+        });
+      }
+      updateUI();
+      stopLoop();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    // ---- Mode Switching ----
+    function loadDemo() {
+      pausePlayback();
+      mode = 'demo';
+      duration = DEMO_DURATION;
+      trimStart = 0;
+      trimEnd = DEMO_DURATION;
+      currentTime = 0;
+
+      demoCanvas.classList.remove('hidden');
+      videoPlayer.classList.add('hidden');
+      sourcePill.textContent = `Demo Clip (${duration.toFixed(1)}s)`;
+      trackLabel.textContent = 'Demo Clip — Sunset Motion';
+
+      updateRuler();
+      syncTrimSliders();
+      drawDemoFrame(0);
+      updateUI();
+      setStatus('Demo clip loaded! Press Play or drag the Trim sliders.');
+    }
+
+    videoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      pausePlayback();
+      if (activeObjectUrl) {
+        URL.revokeObjectURL(activeObjectUrl);
+      }
+      activeObjectUrl = URL.createObjectURL(file);
+      videoPlayer.src = activeObjectUrl;
+      videoPlayer.load();
+
+      mode = 'video';
+      demoCanvas.classList.add('hidden');
+      videoPlayer.classList.remove('hidden');
+      trackLabel.textContent = file.name;
+      sourcePill.textContent = `Video: ${file.name}`;
+      setStatus('Loading your video...');
+    });
+
+    videoPlayer.addEventListener('loadedmetadata', () => {
+      if (mode !== 'video') return;
+      duration = Math.max(0.5, videoPlayer.duration || 1);
+      trimStart = 0;
+      trimEnd = duration;
+      currentTime = 0;
+      updateRuler();
+      syncTrimSliders();
+      updateUI();
+      setStatus(`Video ready (${formatTime(duration)})! Press Play or trim the clip.`);
+    });
+
+    videoPlayer.addEventListener('ended', () => {
+      if (mode === 'video' && isPlaying) {
+        videoPlayer.currentTime = trimStart;
+        videoPlayer.play().catch(() => {});
+      }
+    });
+
+    videoPlayer.addEventListener('error', () => {
+      if (mode === 'video') {
+        setStatus('Could not read that video format. Try an MP4/WebM clip or load the demo.');
+        pausePlayback();
+      }
+    });
+
+    // ---- Controls ----
+    demoBtn.addEventListener('click', loadDemo);
+
+    playPauseBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        pausePlayback();
+      } else {
+        startPlayback();
+      }
+    });
+
+    restartBtn.addEventListener('click', () => {
+      seekTo(trimStart);
+      setStatus(`Jumped to Trim Start (${formatTime(trimStart)}).`);
+    });
+
+    resetTrimBtn.addEventListener('click', () => {
+      trimStart = 0;
+      trimEnd = duration;
+      syncTrimSliders();
+      updateUI();
+      setStatus('Trim reset to full clip length.');
+    });
+
+    trimStartSlider.addEventListener('input', () => {
+      const val = parseFloat(trimStartSlider.value);
+      const minGap = Math.min(0.5, duration * 0.1);
+      trimStart = Math.min(val, trimEnd - minGap);
+      trimStartSlider.value = trimStart.toFixed(1);
+      trimStartVal.textContent = formatTime(trimStart);
+      if (currentTime < trimStart) seekTo(trimStart);
+      updateUI();
+    });
+
+    trimEndSlider.addEventListener('input', () => {
+      const val = parseFloat(trimEndSlider.value);
+      const minGap = Math.min(0.5, duration * 0.1);
+      trimEnd = Math.max(val, trimStart + minGap);
+      trimEndSlider.value = trimEnd.toFixed(1);
+      trimEndVal.textContent = formatTime(trimEnd);
+      if (currentTime > trimEnd) seekTo(trimEnd);
+      updateUI();
+    });
+
+    // ---- Timeline Scrubbing ----
+    function scrubFromPointer(clientX) {
+      const rect = timelineWrap.querySelector('.track').getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+      seekTo(ratio * duration);
+    }
+
+    timelineWrap.addEventListener('pointerdown', (e) => {
+      isScrubbing = true;
+      timelineWrap.setPointerCapture(e.pointerId);
+      scrubFromPointer(e.clientX);
+    });
+
+    timelineWrap.addEventListener('pointermove', (e) => {
+      if (!isScrubbing) return;
+      scrubFromPointer(e.clientX);
+    });
+
+    timelineWrap.addEventListener('pointerup', (e) => {
+      isScrubbing = false;
+      try { timelineWrap.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    window.addEventListener('resize', updateUI);
+
+    // ---- Effects & Speed (Step 2) ----
+    function applyVisualEffects() {
+      const parts = [];
+      if (activeFilter !== 'none') parts.push(activeFilter);
+      parts.push(`brightness(${brightness}%)`);
+      parts.push(`contrast(${contrast}%)`);
+      const cssFilter = parts.join(' ');
+      demoCanvas.style.filter = cssFilter;
+      videoPlayer.style.filter = cssFilter;
+      brightnessVal.textContent = `${brightness}%`;
+      contrastVal.textContent = `${contrast}%`;
+    }
+
+    function applySpeed() {
+      videoPlayer.playbackRate = playbackSpeed;
+      speedVal.textContent = `${playbackSpeed}x`;
+      speedButtons.querySelectorAll('.chip-btn').forEach((btn) => {
+        btn.classList.toggle('active', parseFloat(btn.dataset.speed) === playbackSpeed);
+      });
+    }
+
+    filterPresets.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      filterPresets.querySelectorAll('.chip-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      applyVisualEffects();
+      setStatus(`Filter set to ${btn.textContent}.`);
+    });
+
+    brightnessSlider.addEventListener('input', () => {
+      brightness = parseInt(brightnessSlider.value, 10);
+      applyVisualEffects();
+    });
+
+    contrastSlider.addEventListener('input', () => {
+      contrast = parseInt(contrastSlider.value, 10);
+      applyVisualEffects();
+    });
+
+    speedButtons.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      playbackSpeed = parseFloat(btn.dataset.speed);
+      applySpeed();
+      setStatus(`Playback speed set to ${playbackSpeed}x.`);
+    });
+
+    resetEffectsBtn.addEventListener('click', () => {
+      activeFilter = 'none';
+      brightness = 100;
+      contrast = 100;
+      playbackSpeed = 1;
+      brightnessSlider.value = '100';
+      contrastSlider.value = '100';
+      filterPresets.querySelectorAll('.chip-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.filter === 'none');
+      });
+      applyVisualEffects();
+      applySpeed();
+      setStatus('Filters, adjustments, and speed reset.');
+    });
+
+    // ---- Text Overlay (Step 3) ----
+    function updateTextOverlay() {
+      const value = overlayInput.value.trim();
+      if (!value) {
+        overlayText.classList.add('hidden');
+        overlayText.textContent = '';
+      } else {
+        overlayText.textContent = value;
+        overlayText.classList.remove('hidden');
+      }
+
+      overlayText.style.fontSize = `${overlaySize}px`;
+      overlayText.style.color = overlayColor;
+      overlayText.classList.toggle('has-bg', overlayHasBg);
+      textSizeVal.textContent = `${overlaySize}px`;
+
+      overlayLayer.classList.remove('pos-top', 'pos-center', 'pos-bottom');
+      overlayLayer.classList.add(`pos-${overlayPos}`);
+      textPosVal.textContent = overlayPos.charAt(0).toUpperCase() + overlayPos.slice(1);
+
+      textBgToggle.textContent = overlayHasBg ? 'Box: On' : 'Box: Off';
+      textBgToggle.classList.toggle('active', overlayHasBg);
+    }
+
+    overlayInput.addEventListener('input', updateTextOverlay);
+
+    textSizeSlider.addEventListener('input', () => {
+      overlaySize = parseInt(textSizeSlider.value, 10);
+      updateTextOverlay();
+    });
+
+    textPosButtons.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      overlayPos = btn.dataset.pos;
+      textPosButtons.querySelectorAll('.chip-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      updateTextOverlay();
+      setStatus(`Text moved to ${textPosVal.textContent}.`);
+    });
+
+    textColorButtons.addEventListener('click', (e) => {
+      const btn = e.target.closest('.swatch-btn');
+      if (!btn) return;
+      overlayColor = btn.dataset.color;
+      textColorVal.textContent = btn.dataset.name;
+      textColorButtons.querySelectorAll('.swatch-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      updateTextOverlay();
+    });
+
+    textBgToggle.addEventListener('click', () => {
+      overlayHasBg = !overlayHasBg;
+      updateTextOverlay();
+    });
+
+    clearTextBtn.addEventListener('click', () => {
+      overlayInput.value = '';
+      updateTextOverlay();
+      setStatus('Text overlay cleared.');
+    });
+
+    // ---- Aspect Ratio, Export & Navigation (Step 4) ----
+    function switchTab(tab) {
+      const isEditor = tab === 'editor';
+      const isSocial = tab === 'social';
+      const isStudio = tab === 'studio';
+      const isFeed = tab === 'feed';
+      const isReels = tab === 'reels';
+      const isAi = tab === 'ai';
+      const isAdmin = tab === 'admin';
+      editorView.classList.toggle('hidden', !isEditor);
+      socialView.classList.toggle('hidden', !isSocial);
+      studioView.classList.toggle('hidden', !isStudio);
+      feedView.classList.toggle('hidden', !isFeed);
+      reelsView.classList.toggle('hidden', !isReels);
+      aiView.classList.toggle('hidden', !isAi);
+      adminView.classList.toggle('hidden', !isAdmin);
+      tabEditorBtn.classList.toggle('active', isEditor);
+      tabSocialBtn.classList.toggle('active', isSocial);
+      tabStudioBtn.classList.toggle('active', isStudio);
+      tabFeedBtn.classList.toggle('active', isFeed);
+      tabReelsBtn.classList.toggle('active', isReels);
+      tabAiBtn.classList.toggle('active', isAi);
+      tabAdminBtn.classList.toggle('active', isAdmin);
+      if (isEditor) updateUI();
+      if (isFeed) renderFeed();
+      if (isReels) renderReel();
+      if (isAi) { populateVoices(); renderTtiArtwork(); renderTtvFrame(0); }
+      if (isAdmin) renderAdmin();
+      if (isStudio && dslrMode === 'demo') startDslrDemoLoop();
+      if (!isStudio && dslrDemoRaf !== null) {
+        cancelAnimationFrame(dslrDemoRaf);
+        dslrDemoRaf = null;
+      }
+    }
+
+    tabEditorBtn.addEventListener('click', () => switchTab('editor'));
+    tabSocialBtn.addEventListener('click', () => {
+      switchTab('social');
+      renderSocial();
+    });
+
+    ratioButtons.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      activeRatio = btn.dataset.ratio;
+      previewScreen.classList.remove('ratio-16-9', 'ratio-9-16', 'ratio-1-1');
+      previewScreen.classList.add(`ratio-${activeRatio}`);
+      ratioButtons.querySelectorAll('.chip-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      setStatus(`Aspect ratio set to ${btn.textContent}.`);
+    });
+
+    exportPngBtn.addEventListener('click', () => {
+      const srcEl = mode === 'video' ? videoPlayer : demoCanvas;
+      const srcW = mode === 'video' ? (videoPlayer.videoWidth || 960) : demoCanvas.width;
+      const srcH = mode === 'video' ? (videoPlayer.videoHeight || 540) : demoCanvas.height;
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = activeRatio === '9-16' ? 540 : activeRatio === '1-1' ? 720 : 960;
+      outCanvas.height = activeRatio === '9-16' ? 960 : activeRatio === '1-1' ? 720 : 540;
+      const octx = outCanvas.getContext('2d');
+
+      const parts = [];
+      if (activeFilter !== 'none') parts.push(activeFilter);
+      parts.push(`brightness(${brightness}%)`);
+      parts.push(`contrast(${contrast}%)`);
+      octx.filter = parts.join(' ');
+
+      const srcAspect = srcW / Math.max(1, srcH);
+      const dstAspect = outCanvas.width / outCanvas.height;
+      let drawW = outCanvas.width;
+      let drawH = outCanvas.height;
+      let offsetX = 0;
+      let offsetY = 0;
+      if (srcAspect > dstAspect) {
+        drawW = outCanvas.height * srcAspect;
+        offsetX = (outCanvas.width - drawW) / 2;
+      } else {
+        drawH = outCanvas.width / srcAspect;
+        offsetY = (outCanvas.height - drawH) / 2;
+      }
+
+      try {
+        octx.fillStyle = '#000000';
+        octx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+        octx.drawImage(srcEl, offsetX, offsetY, drawW, drawH);
+      } catch (err) {
+        setStatus('Could not export snapshot from this video.');
+        return;
+      }
+
+      // Draw text overlay on snapshot
+      const caption = overlayInput.value.trim();
+      if (caption) {
+        octx.filter = 'none';
+        const fontPx = Math.round(overlaySize * 1.15);
+        octx.font = `800 ${fontPx}px system-ui, sans-serif`;
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        const y = overlayPos === 'top' ? 68 : overlayPos === 'center' ? outCanvas.height / 2 : outCanvas.height - 68;
+        if (overlayHasBg) {
+          const metrics = octx.measureText(caption);
+          const padX = 18;
+          const boxW = Math.min(outCanvas.width - 40, metrics.width + padX * 2);
+          const boxH = fontPx + 18;
+          octx.fillStyle = 'rgba(0,0,0,0.6)';
+          octx.fillRect((outCanvas.width - boxW) / 2, y - boxH / 2, boxW, boxH);
+        }
+        octx.fillStyle = overlayColor;
+        octx.fillText(caption, outCanvas.width / 2, y, outCanvas.width - 56);
+      }
+
+      const link = document.createElement('a');
+      link.download = `bgcap-${activeRatio}-${Math.round(currentTime)}s.png`;
+      link.href = outCanvas.toDataURL('image/png');
+      link.click();
+      setStatus('Snapshot PNG exported!');
+    });
+
+    // ---- Friends, Groups & Chat Logic (Step 4) ----
+    function loadSocial() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.friends) && Array.isArray(parsed.groups) && parsed.messages) {
+            socialData = parsed;
+          }
+        }
+      } catch (_) {}
+    }
+
+    function saveSocial() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(socialData));
+      } catch (_) {}
+    }
+
+    function chatKey(chat) {
+      return `${chat.type}:${chat.id}`;
+    }
+
+    function nowClock() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderGroupMemberCheckboxes() {
+      groupMemberChecks.innerHTML = socialData.friends
+        .map(
+          (f) => `<label class="member-check"><input type="checkbox" value="${escapeHtml(f.id)}" checked /> ${escapeHtml(f.name)}</label>`
+        )
+        .join('');
+    }
+
+    function renderSocial() {
+      // Friends list
+      friendsList.innerHTML = socialData.friends
+        .map((f) => {
+          const isActive = activeChat.type === 'friend' && activeChat.id === f.id;
+          return `<button type="button" class="contact-item ${isActive ? 'active' : ''}" data-type="friend" data-id="${escapeHtml(f.id)}">
+            <span class="avatar">${escapeHtml(f.name.charAt(0).toUpperCase())}</span>
+            <span class="contact-meta">
+              <span class="contact-name" style="display:block;">${escapeHtml(f.name)}</span>
+              <span class="contact-sub" style="display:block;">${escapeHtml(f.handle)}</span>
+            </span>
+          </button>`;
+        })
+        .join('');
+
+      // Groups list
+      groupsList.innerHTML = socialData.groups
+        .map((g) => {
+          const isActive = activeChat.type === 'group' && activeChat.id === g.id;
+          return `<button type="button" class="contact-item ${isActive ? 'active' : ''}" data-type="group" data-id="${escapeHtml(g.id)}">
+            <span class="avatar group">${escapeHtml(g.name.charAt(0).toUpperCase())}</span>
+            <span class="contact-meta">
+              <span class="contact-name" style="display:block;">${escapeHtml(g.name)}</span>
+              <span class="contact-sub" style="display:block;">${g.memberIds.length} member(s)</span>
+            </span>
+          </button>`;
+        })
+        .join('');
+
+      // Active chat header
+      let headerName = 'Select a friend or group';
+      let headerSub = 'Start chatting or share your current edit';
+      let avatarChar = '?';
+      let isGroup = false;
+
+      if (activeChat.type === 'friend') {
+        const f = socialData.friends.find((x) => x.id === activeChat.id);
+        if (f) {
+          headerName = f.name;
+          headerSub = f.handle;
+          avatarChar = f.name.charAt(0).toUpperCase();
+        }
+      } else {
+        const g = socialData.groups.find((x) => x.id === activeChat.id);
+        if (g) {
+          const names = g.memberIds
+            .map((mid) => socialData.friends.find((x) => x.id === mid))
+            .filter(Boolean)
+            .map((x) => x.name);
+          headerName = g.name;
+          headerSub = names.length ? `You, ${names.join(', ')}` : 'Only you';
+          avatarChar = g.name.charAt(0).toUpperCase();
+          isGroup = true;
+        }
+      }
+
+      chatAvatar.textContent = avatarChar;
+      chatAvatar.classList.toggle('group', isGroup);
+      chatTitle.textContent = headerName;
+      chatSubtitle.textContent = headerSub;
+
+      // Messages
+      const key = chatKey(activeChat);
+      const msgs = socialData.messages[key] || [];
+      if (!msgs.length) {
+        messagesArea.innerHTML = '<div class="demo-note" style="text-align:center;">No messages yet. Say hello or share your current edit!</div>';
+      } else {
+        messagesArea.innerHTML = msgs
+          .map((m) => {
+            const editBlock = m.editSummary
+              ? `<div class="shared-edit-tag">${escapeHtml(m.editSummary)}</div>`
+              : '';
+            return `<div class="msg-bubble ${m.me ? 'me' : ''}">
+              ${!m.me ? `<div class="msg-sender">${escapeHtml(m.from)}</div>` : ''}
+              <div>${escapeHtml(m.text)}</div>
+              ${editBlock}
+              <div class="msg-time">${escapeHtml(m.time)}</div>
+            </div>`;
+          })
+          .join('');
+      }
+      messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    function selectContact(e) {
+      const btn = e.target.closest('.contact-item');
+      if (!btn) return;
+      activeChat = { type: btn.dataset.type, id: btn.dataset.id };
+      renderSocial();
+    }
+
+    friendsList.addEventListener('click', selectContact);
+    groupsList.addEventListener('click', selectContact);
+
+    toggleAddFriendBtn.addEventListener('click', () => {
+      addGroupForm.classList.add('hidden');
+      addFriendForm.classList.toggle('hidden');
+    });
+
+    toggleAddGroupBtn.addEventListener('click', () => {
+      addFriendForm.classList.add('hidden');
+      renderGroupMemberCheckboxes();
+      addGroupForm.classList.toggle('hidden');
+    });
+
+    addFriendForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = friendNameInput.value.trim();
+      if (!name) return;
+      const rawHandle = friendHandleInput.value.trim();
+      const handle = rawHandle
+        ? (rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`)
+        : `@${name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
+      const id = `f_${Date.now()}`;
+      socialData.friends.push({ id, name, handle });
+      socialData.messages[`friend:${id}`] = [
+        { from: name, text: `Salam! ${name} ab aap ki friends list mein add ho gaya hai.`, time: nowClock(), me: false }
+      ];
+      activeChat = { type: 'friend', id };
+      friendNameInput.value = '';
+      friendHandleInput.value = '';
+      addFriendForm.classList.add('hidden');
+      saveSocial();
+      renderSocial();
+    });
+
+    addGroupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = groupNameInput.value.trim();
+      if (!name) return;
+      const checked = Array.from(groupMemberChecks.querySelectorAll('input:checked')).map((cb) => cb.value);
+      const id = `g_${Date.now()}`;
+      socialData.groups.push({ id, name, memberIds: checked });
+      socialData.messages[`group:${id}`] = [
+        { from: 'System', text: `Group "${name}" created with ${checked.length} friend(s).`, time: nowClock(), me: false }
+      ];
+      activeChat = { type: 'group', id };
+      groupNameInput.value = '';
+      addGroupForm.classList.add('hidden');
+      saveSocial();
+      renderSocial();
+    });
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      const key = chatKey(activeChat);
+      if (!socialData.messages[key]) socialData.messages[key] = [];
+      socialData.messages[key].push({ from: 'You', text, time: nowClock(), me: true });
+      chatInput.value = '';
+      saveSocial();
+      renderSocial();
+    });
+
+    shareEditBtn.addEventListener('click', () => {
+      const key = chatKey(activeChat);
+      if (!socialData.messages[key]) socialData.messages[key] = [];
+      const activeFilterBtn = filterPresets.querySelector('.chip-btn.active');
+      const filterName = activeFilterBtn ? activeFilterBtn.textContent : 'Original';
+      const cap = overlayInput.value.trim();
+      const summary = `${trackLabel.textContent} | Trim ${formatTime(trimStart)}–${formatTime(trimEnd)} | ${filterName} | ${playbackSpeed}x | ${activeRatio.replace('-', ':')}${cap ? ` | Text: "${cap}"` : ''}`;
+      socialData.messages[key].push({
+        from: 'You',
+        text: 'Check out my latest BGCAP edit:',
+        editSummary: summary,
+        time: nowClock(),
+        me: true
+      });
+      saveSocial();
+      renderSocial();
+    });
+
+    // ---- DSLR Camera & Live Studio (Step 5) ----
+    tabStudioBtn.addEventListener('click', () => {
+      switchTab('studio');
+      applyDslrSettings();
+    });
+
+    function formatLiveClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function computeDslrCssFilter() {
+      const parts = [];
+      if (dslrFilter !== 'none') parts.push(dslrFilter);
+      const bright = Math.round(100 + dslrEv * 42);
+      parts.push(`brightness(${bright}%)`);
+      return parts.join(' ');
+    }
+
+    function applyDslrSettings() {
+      const cssFilter = computeDslrCssFilter();
+      dslrDemoCanvas.style.filter = cssFilter;
+      dslrVideo.style.filter = cssFilter;
+
+      const ap = APERTURES[apertureIdx];
+      const iso = ISOS[isoIdx];
+      const shutter = iso >= 1600 ? '1/500s' : iso >= 400 ? '1/250s' : '1/125s';
+      const evStr = `${dslrEv >= 0 ? '+' : ''}${dslrEv.toFixed(1)}`;
+
+      apertureVal.textContent = ap;
+      isoVal.textContent = `ISO ${iso}`;
+      evVal.textContent = evStr;
+      hudAperture.textContent = ap;
+      hudIso.textContent = `ISO ${iso}`;
+      hudShutter.textContent = shutter;
+      hudEv.textContent = `EV ${evStr}`;
+
+      // Lower f-stop = slightly stronger bokeh vignette feel
+      vfVignette.style.opacity = String((0.55 - apertureIdx * 0.08).toFixed(2));
+    }
+
+    function drawDslrDemo(now) {
+      const t = now * 0.001;
+      const w = dslrDemoCanvas.width;
+      const h = dslrDemoCanvas.height;
+
+      const bg = dslrCtx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.5, w * 0.65);
+      bg.addColorStop(0, '#334155');
+      bg.addColorStop(0.55, '#1e293b');
+      bg.addColorStop(1, '#0b1120');
+      dslrCtx.fillStyle = bg;
+      dslrCtx.fillRect(0, 0, w, h);
+
+      // Soft bokeh circles representing DSLR shallow depth of field
+      for (let i = 0; i < 14; i++) {
+        const bx = ((i * 113 + Math.sin(t * 0.7 + i) * 35) % w + w) % w;
+        const by = ((i * 79 + Math.cos(t * 0.5 + i) * 28) % h + h) % h;
+        const br = 22 + (6 - apertureIdx) * 8 + (i % 3) * 14;
+        dslrCtx.fillStyle = i % 2 === 0 ? 'rgba(0, 217, 245, 0.14)' : 'rgba(250, 204, 21, 0.13)';
+        dslrCtx.beginPath();
+        dslrCtx.arc(bx, by, br, 0, Math.PI * 2);
+        dslrCtx.fill();
+      }
+
+      // Stylized studio subject silhouette
+      dslrCtx.fillStyle = 'rgba(241, 245, 249, 0.16)';
+      dslrCtx.beginPath();
+      dslrCtx.arc(w * 0.5, h * 0.41, 74, 0, Math.PI * 2);
+      dslrCtx.fill();
+      dslrCtx.beginPath();
+      dslrCtx.ellipse(w * 0.5, h * 0.78, 138, 128, 0, Math.PI, 0, false);
+      dslrCtx.fill();
+
+      dslrCtx.fillStyle = 'rgba(255,255,255,0.75)';
+      dslrCtx.font = 'bold 18px system-ui, sans-serif';
+      dslrCtx.textAlign = 'center';
+      dslrCtx.fillText('DSLR Studio Viewfinder (Demo)', w * 0.5, 42);
+      dslrCtx.textAlign = 'left';
+    }
+
+    function startDslrDemoLoop() {
+      if (dslrDemoRaf !== null) cancelAnimationFrame(dslrDemoRaf);
+      function tick(now) {
+        if (dslrMode !== 'demo' || studioView.classList.contains('hidden')) {
+          dslrDemoRaf = null;
+          return;
+        }
+        drawDslrDemo(now);
+        dslrDemoRaf = requestAnimationFrame(tick);
+      }
+      dslrDemoRaf = requestAnimationFrame(tick);
+    }
+
+    function stopRealCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach((tr) => tr.stop());
+        camStream = null;
+      }
+      dslrVideo.srcObject = null;
+    }
+
+    async function startRealCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        appendLiveMsg('System', 'Camera API unavailable here — using DSLR Demo Viewfinder.');
+        return;
+      }
+      try {
+        stopRealCamera();
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: camFacing },
+          audio: false
+        });
+        dslrVideo.srcObject = camStream;
+        dslrMode = 'camera';
+        dslrDemoCanvas.classList.add('hidden');
+        dslrVideo.classList.remove('hidden');
+        startCamBtn.textContent = 'Stop Camera';
+        appendLiveMsg('System', 'Live camera connected!');
+      } catch (_) {
+        dslrMode = 'demo';
+        dslrVideo.classList.add('hidden');
+        dslrDemoCanvas.classList.remove('hidden');
+        startCamBtn.textContent = 'Start Camera';
+        startDslrDemoLoop();
+        appendLiveMsg('System', 'Camera permission blocked — showing DSLR Demo Viewfinder.');
+      }
+    }
+
+    startCamBtn.addEventListener('click', () => {
+      if (dslrMode === 'camera') {
+        stopRealCamera();
+        dslrMode = 'demo';
+        dslrVideo.classList.add('hidden');
+        dslrDemoCanvas.classList.remove('hidden');
+        startCamBtn.textContent = 'Start Camera';
+        startDslrDemoLoop();
+      } else {
+        startRealCamera();
+      }
+    });
+
+    flipCamBtn.addEventListener('click', () => {
+      camFacing = camFacing === 'user' ? 'environment' : 'user';
+      if (dslrMode === 'camera') {
+        startRealCamera();
+      } else {
+        appendLiveMsg('System', `Camera facing set to ${camFacing === 'user' ? 'Front' : 'Rear'}.`);
+      }
+    });
+
+    gridToggleBtn.addEventListener('click', () => {
+      gridOn = !gridOn;
+      vfGrid.classList.toggle('hidden', !gridOn);
+      gridToggleBtn.textContent = gridOn ? 'Grid: On' : 'Grid: Off';
+      gridToggleBtn.classList.toggle('active', gridOn);
+    });
+
+    dslrFilterPresets.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      dslrFilter = btn.dataset.filter;
+      dslrFilterPresets.querySelectorAll('.chip-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      applyDslrSettings();
+    });
+
+    evSlider.addEventListener('input', () => {
+      dslrEv = parseFloat(evSlider.value);
+      applyDslrSettings();
+    });
+
+    apertureSlider.addEventListener('input', () => {
+      apertureIdx = parseInt(apertureSlider.value, 10);
+      applyDslrSettings();
+    });
+
+    isoSlider.addEventListener('input', () => {
+      isoIdx = parseInt(isoSlider.value, 10);
+      applyDslrSettings();
+    });
+
+    capturePhotoBtn.addEventListener('click', () => {
+      const src = dslrMode === 'camera' ? dslrVideo : dslrDemoCanvas;
+      const out = document.createElement('canvas');
+      out.width = 960;
+      out.height = 540;
+      const octx = out.getContext('2d');
+      octx.filter = computeDslrCssFilter();
+      try {
+        octx.drawImage(src, 0, 0, out.width, out.height);
+      } catch (_) {
+        return;
+      }
+      const dataUrl = out.toDataURL('image/png');
+      captureCount += 1;
+      if (noCapturesHint) noCapturesHint.classList.add('hidden');
+
+      const img = document.createElement('img');
+      img.src = dataUrl;
+      img.className = 'capture-thumb';
+      img.alt = `Capture ${captureCount}`;
+      capturesStrip.prepend(img);
+
+      const dl = document.createElement('a');
+      dl.download = `bgcap-dslr-${captureCount}.png`;
+      dl.href = dataUrl;
+      dl.click();
+      appendLiveMsg('Camera', `Photo #${captureCount} captured (${APERTURES[apertureIdx]}, ISO ${ISOS[isoIdx]})`);
+    });
+
+    function appendLiveMsg(sender, text) {
+      const div = document.createElement('div');
+      div.className = 'live-msg';
+      div.innerHTML = `<strong>${escapeHtml(sender)}</strong>${escapeHtml(text)}`;
+      liveChatList.appendChild(div);
+      liveChatList.scrollTop = liveChatList.scrollHeight;
+    }
+
+    function spawnReaction(emoji) {
+      const span = document.createElement('span');
+      span.className = 'float-emoji';
+      span.textContent = emoji;
+      span.style.right = `${6 + Math.random() * 28}px`;
+      reactionsLayer.appendChild(span);
+      setTimeout(() => span.remove(), 1850);
+    }
+
+    reactButtons.addEventListener('click', (e) => {
+      const btn = e.target.closest('.react-btn');
+      if (!btn) return;
+      spawnReaction(btn.dataset.emoji);
+    });
+
+    goLiveBtn.addEventListener('click', () => {
+      isLive = !isLive;
+      if (isLive) {
+        liveSeconds = 0;
+        liveViewers = 12;
+        liveBadge.textContent = '● LIVE';
+        liveBadge.classList.add('live-on');
+        goLiveBtn.textContent = '■ End Live';
+        liveChatStatus.textContent = 'Streaming preview is active!';
+        liveStats.textContent = `${formatLiveClock(liveSeconds)} • ${liveViewers} viewers`;
+        appendLiveMsg('System', 'You are now LIVE (local preview).');
+
+        if (liveTimerId) clearInterval(liveTimerId);
+        liveTimerId = setInterval(() => {
+          liveSeconds += 1;
+          if (liveSeconds % 3 === 0) {
+            liveViewers = Math.max(1, liveViewers + (Math.random() > 0.35 ? 1 : -1));
+          }
+          liveStats.textContent = `${formatLiveClock(liveSeconds)} • ${liveViewers} viewers`;
+        }, 1000);
+      } else {
+        if (liveTimerId) {
+          clearInterval(liveTimerId);
+          liveTimerId = null;
+        }
+        liveBadge.textContent = 'OFFLINE';
+        liveBadge.classList.remove('live-on');
+        goLiveBtn.textContent = '● Go Live';
+        liveChatStatus.textContent = 'Stream ended. Ready for next live session!';
+        liveStats.textContent = `${formatLiveClock(liveSeconds)} • 0 viewers`;
+        appendLiveMsg('System', `Live ended (${formatLiveClock(liveSeconds)}).`);
+      }
+    });
+
+    liveChatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = liveChatInput.value.trim();
+      if (!text) return;
+      appendLiveMsg('You', text);
+      liveChatInput.value = '';
+    });
+
+    // ---- Stickers & Emoji Effects (Step 6) ----
+    function renderStickers() {
+      stickerLayer.innerHTML = '';
+      placedStickers.forEach((st) => {
+        const span = document.createElement('span');
+        span.className = 'placed-sticker' + (st.fx !== 'none' ? ` sticker-fx-${st.fx}` : '');
+        span.textContent = st.emoji;
+        span.style.left = `${st.x}%`;
+        span.style.top = `${st.y}%`;
+        span.style.fontSize = `${st.size}px`;
+        span.title = 'Click to remove sticker';
+        span.addEventListener('click', () => {
+          placedStickers = placedStickers.filter((item) => item.id !== st.id);
+          renderStickers();
+        });
+        stickerLayer.appendChild(span);
+      });
+    }
+
+    emojiPicker.addEventListener('click', (e) => {
+      const btn = e.target.closest('.emoji-chip');
+      if (!btn) return;
+      const emoji = btn.dataset.emoji;
+      const id = `st_${Date.now()}_${Math.floor(Math.random() * 999)}`;
+      const x = 14 + Math.floor(Math.random() * 72);
+      const y = 16 + Math.floor(Math.random() * 58);
+      placedStickers.push({ id, emoji, x, y, size: stickerSize, fx: stickerFx });
+      renderStickers();
+      setStatus(`Added ${emoji} sticker (${stickerFx}). Tap it on screen to remove.`);
+    });
+
+    stickerSizeSlider.addEventListener('input', () => {
+      stickerSize = parseInt(stickerSizeSlider.value, 10);
+      stickerSizeVal.textContent = `${stickerSize}px`;
+      placedStickers.forEach((s) => { s.size = stickerSize; });
+      renderStickers();
+    });
+
+    stickerFxButtons.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      stickerFx = btn.dataset.fx;
+      stickerFxVal.textContent = btn.textContent;
+      stickerFxButtons.querySelectorAll('.chip-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      placedStickers.forEach((s) => { s.fx = stickerFx; });
+      renderStickers();
+    });
+
+    clearStickersBtn.addEventListener('click', () => {
+      placedStickers = [];
+      renderStickers();
+      setStatus('All stickers cleared.');
+    });
+
+    // ---- Admin Dashboard (Owner: Bilal Ghouri) ----
+    tabAdminBtn.addEventListener('click', () => {
+      switchTab('admin');
+    });
+
+    function renderAdmin() {
+      const msgTotal = Object.values(socialData.messages).reduce((sum, list) => sum + list.length, 0);
+      statFriends.textContent = String(socialData.friends.length);
+      statGroups.textContent = String(socialData.groups.length);
+      statMessages.textContent = String(msgTotal);
+      statCaptures.textContent = String(captureCount);
+
+      if (!socialData.friends.length) {
+        adminFriendsList.innerHTML = '<span class="section-sub">No friends added.</span>';
+      } else {
+        adminFriendsList.innerHTML = socialData.friends
+          .map(
+            (f) => `<div class="admin-row">
+              <span><strong>${escapeHtml(f.name)}</strong> <span style="color:var(--muted);font-size:11px;">${escapeHtml(f.handle)}</span></span>
+              <button type="button" class="btn-danger" data-del-friend="${escapeHtml(f.id)}">Remove</button>
+            </div>`
+          )
+          .join('');
+      }
+
+      if (!socialData.groups.length) {
+        adminGroupsList.innerHTML = '<span class="section-sub">No groups created.</span>';
+      } else {
+        adminGroupsList.innerHTML = socialData.groups
+          .map(
+            (g) => `<div class="admin-row">
+              <span><strong>${escapeHtml(g.name)}</strong> <span style="color:var(--muted);font-size:11px;">(${g.memberIds.length})</span></span>
+              <button type="button" class="btn-danger" data-del-group="${escapeHtml(g.id)}">Delete</button>
+            </div>`
+          )
+          .join('');
+      }
+    }
+
+    adminFriendsList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-friend]');
+      if (!btn) return;
+      const id = btn.dataset.delFriend;
+      socialData.friends = socialData.friends.filter((f) => f.id !== id);
+      socialData.groups.forEach((g) => {
+        g.memberIds = g.memberIds.filter((mid) => mid !== id);
+      });
+      delete socialData.messages[`friend:${id}`];
+      saveSocial();
+      renderAdmin();
+      renderSocial();
+    });
+
+    adminGroupsList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-group]');
+      if (!btn) return;
+      const id = btn.dataset.delGroup;
+      socialData.groups = socialData.groups.filter((g) => g.id !== id);
+      delete socialData.messages[`group:${id}`];
+      saveSocial();
+      renderAdmin();
+      renderSocial();
+    });
+
+    adminAnnounceForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = adminAnnounceInput.value.trim();
+      if (!text) return;
+      socialData.groups.forEach((g) => {
+        const key = `group:${g.id}`;
+        if (!socialData.messages[key]) socialData.messages[key] = [];
+        socialData.messages[key].push({
+          from: 'Admin (Bilal Ghouri)',
+          text: `📢 ${text}`,
+          time: nowClock(),
+          me: false
+        });
+      });
+      appendLiveMsg('Admin (Bilal Ghouri)', `📢 ${text}`);
+      adminAnnounceInput.value = '';
+      saveSocial();
+      renderAdmin();
+      renderSocial();
+    });
+
+    // ---- Facebook-Style Feed & Stories (Step 7) ----
+    tabFeedBtn.addEventListener('click', () => switchTab('feed'));
+
+    function loadFeed() {
+      try {
+        const saved = localStorage.getItem(FEED_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) feedPosts = parsed;
+        }
+      } catch (_) {}
+    }
+
+    function saveFeed() {
+      try {
+        localStorage.setItem(FEED_STORAGE_KEY, JSON.stringify(feedPosts));
+      } catch (_) {}
+    }
+
+    function buildCurrentEditSummary() {
+      const activeFilterBtn = filterPresets.querySelector('.chip-btn.active');
+      const filterName = activeFilterBtn ? activeFilterBtn.textContent : 'Original';
+      const cap = overlayInput.value.trim();
+      return `${trackLabel.textContent} | Trim ${formatTime(trimStart)}–${formatTime(trimEnd)} | ${filterName} | ${playbackSpeed}x | ${activeRatio.replace('-', ':')}${cap ? ` | Text: "${cap}"` : ''}`;
+    }
+
+    function renderStories() {
+      const storyPeople = [
+        { name: 'You (Bilal)', char: 'B', note: 'Building BGCAP right now 🚀' },
+        ...socialData.friends.map((f) => ({
+          name: f.name.split(' ')[0],
+          char: f.name.charAt(0).toUpperCase(),
+          note: `${f.name} is editing with BGCAP filters ✨`
+        }))
+      ];
+      storiesRow.innerHTML = storyPeople
+        .map(
+          (s, idx) => `<button type="button" class="story-pill" data-story-idx="${idx}" data-story-note="${escapeHtml(s.note)}">
+            <span class="story-ring"><span>${escapeHtml(s.char)}</span></span>
+            <span>${escapeHtml(s.name)}</span>
+          </button>`
+        )
+        .join('');
+    }
+
+    storiesRow.addEventListener('click', (e) => {
+      const btn = e.target.closest('.story-pill');
+      if (!btn) return;
+      storyBanner.textContent = btn.dataset.storyNote;
+    });
+
+    function renderFeed() {
+      renderStories();
+      if (!feedPosts.length) {
+        feedList.innerHTML = '<div class="demo-note" style="text-align:center;">No posts yet. Share your first post above!</div>';
+        return;
+      }
+
+      feedList.innerHTML = feedPosts
+        .map((p) => {
+          const editCard = p.editSummary
+            ? `<div class="shared-edit-tag">${escapeHtml(p.editSummary)}</div>`
+            : '';
+          const commentsHtml = p.showComments
+            ? `<div class="comments-box">
+                ${p.comments.map((c) => `<div class="comment-item"><strong>${escapeHtml(c.author)}</strong>${escapeHtml(c.text)}</div>`).join('')}
+                <form class="chat-input-bar" data-comment-form="${escapeHtml(p.id)}" style="border-top:none;padding-top:2px;">
+                  <input type="text" class="text-input" placeholder="Write a comment..." maxlength="160" required />
+                  <button type="submit" class="btn-primary">Comment</button>
+                </form>
+              </div>`
+            : '';
+          return `<article class="post-card">
+            <div class="post-head">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar">${escapeHtml(p.author.charAt(0).toUpperCase())}</div>
+                <div>
+                  <div class="contact-name">${escapeHtml(p.author)}</div>
+                  <div class="contact-sub">${escapeHtml(p.time)}</div>
+                </div>
+              </div>
+              <button type="button" class="btn-danger" data-del-post="${escapeHtml(p.id)}">Delete</button>
+            </div>
+            <div class="post-body">${escapeHtml(p.text)}</div>
+            ${editCard}
+            <div class="post-actions">
+              <button type="button" class="post-action-btn ${p.liked ? 'liked' : ''}" data-like-post="${escapeHtml(p.id)}">
+                ${p.liked ? '👍 Liked' : '👍 Like'} (${p.likes})
+              </button>
+              <button type="button" class="post-action-btn" data-toggle-comments="${escapeHtml(p.id)}">
+                💬 Comments (${p.comments.length})
+              </button>
+              <button type="button" class="post-action-btn" data-share-post="${escapeHtml(p.id)}">
+                ↗ Share to Chat
+              </button>
+            </div>
+            ${commentsHtml}
+          </article>`;
+        })
+        .join('');
+    }
+
+    createPostForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = postTextInput.value.trim();
+      if (!text && !attachEditCheck.checked) return;
+      if (containsBlocked18Content(text)) {
+        storyBanner.textContent = 'Blocked: 18+ or adult content is strictly not allowed on BGCAP.';
+        return;
+      }
+      const post = {
+        id: `p_${Date.now()}`,
+        author: 'Bilal Ghouri',
+        time: nowClock(),
+        text: text || 'Check out my new BGCAP edit!',
+        editSummary: attachEditCheck.checked ? buildCurrentEditSummary() : '',
+        likes: 0,
+        liked: false,
+        showComments: false,
+        comments: []
+      };
+      feedPosts.unshift(post);
+      postTextInput.value = '';
+      attachEditCheck.checked = false;
+      saveFeed();
+      renderFeed();
+    });
+
+    feedList.addEventListener('click', (e) => {
+      const likeBtn = e.target.closest('[data-like-post]');
+      if (likeBtn) {
+        const post = feedPosts.find((p) => p.id === likeBtn.dataset.likePost);
+        if (!post) return;
+        post.liked = !post.liked;
+        post.likes += post.liked ? 1 : -1;
+        saveFeed();
+        renderFeed();
+        return;
+      }
+
+      const commentToggle = e.target.closest('[data-toggle-comments]');
+      if (commentToggle) {
+        const post = feedPosts.find((p) => p.id === commentToggle.dataset.toggleComments);
+        if (!post) return;
+        post.showComments = !post.showComments;
+        renderFeed();
+        return;
+      }
+
+      const shareBtn = e.target.closest('[data-share-post]');
+      if (shareBtn) {
+        const post = feedPosts.find((p) => p.id === shareBtn.dataset.sharePost);
+        if (!post) return;
+        const key = chatKey(activeChat);
+        if (!socialData.messages[key]) socialData.messages[key] = [];
+        socialData.messages[key].push({
+          from: 'You',
+          text: `Shared post by ${post.author}: "${post.text}"`,
+          editSummary: post.editSummary || '',
+          time: nowClock(),
+          me: true
+        });
+        saveSocial();
+        switchTab('social');
+        renderSocial();
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-del-post]');
+      if (delBtn) {
+        feedPosts = feedPosts.filter((p) => p.id !== delBtn.dataset.delPost);
+        saveFeed();
+        renderFeed();
+      }
+    });
+
+    feedList.addEventListener('submit', (e) => {
+      const form = e.target.closest('[data-comment-form]');
+      if (!form) return;
+      e.preventDefault();
+      const input = form.querySelector('input');
+      const text = input.value.trim();
+      if (!text) return;
+      const post = feedPosts.find((p) => p.id === form.dataset.commentForm);
+      if (!post) return;
+      post.comments.push({ author: 'Bilal Ghouri', text });
+      post.showComments = true;
+      saveFeed();
+      renderFeed();
+    });
+
+    // ---- 18+ Content Safety Filter ----
+    function containsBlocked18Content(text) {
+      const lower = String(text || '').toLowerCase();
+      return BLOCKED_18_WORDS.some((w) => lower.includes(w));
+    }
+
+    // ---- Auto Namaz Prayer Timer (Bhalwal, PK) ----
+    function toMinutesFromHHMM(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function updateNamazTimer() {
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      let nextIdx = NAMAZ_SCHEDULE.findIndex((p) => toMinutesFromHHMM(p.time) * 60 > nowSec);
+      let diffSec = 0;
+      if (nextIdx === -1) {
+        nextIdx = 0;
+        diffSec = 24 * 3600 - nowSec + toMinutesFromHHMM(NAMAZ_SCHEDULE[0].time) * 60;
+      } else {
+        diffSec = toMinutesFromHHMM(NAMAZ_SCHEDULE[nextIdx].time) * 60 - nowSec;
+      }
+      const hrs = Math.floor(diffSec / 3600);
+      const mins = Math.floor((diffSec % 3600) / 60);
+      const secs = diffSec % 60;
+      const nextP = NAMAZ_SCHEDULE[nextIdx];
+      namazCountdown.textContent = `🕌 ${nextP.name} in ${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      namazTimesRow.innerHTML = NAMAZ_SCHEDULE
+        .map(
+          (p, i) => `<span class="namaz-chip ${i === nextIdx ? 'upcoming' : ''}">${p.name} ${p.time}</span>`
+        )
+        .join('');
+    }
+
+    // ---- TikTok-Style Reels Logic ----
+    tabReelsBtn.addEventListener('click', () => switchTab('reels'));
+
+    function renderReel() {
+      const r = reelsData[currentReelIdx];
+      reelIndexLabel.textContent = `${currentReelIdx + 1} / ${reelsData.length}`;
+      reelBg.style.background = r.gradient;
+      reelAuthor.textContent = r.author;
+      reelCaption.textContent = r.caption;
+      reelMusic.textContent = r.music;
+      reelFollowBtn.textContent = r.following ? 'Following' : 'Follow';
+      reelFollowBtn.classList.toggle('following', r.following);
+      reelLikeIcon.textContent = r.liked ? '❤️' : '🤍';
+      reelLikeCount.textContent = String(r.likes);
+      reelLikeBtn.classList.toggle('active', r.liked);
+      reelSaveIcon.textContent = r.saved ? '⭐' : '🔖';
+      reelSaveCount.textContent = String(r.saves);
+      reelSaveBtn.classList.toggle('saved', r.saved);
+    }
+
+    reelPrevBtn.addEventListener('click', () => {
+      currentReelIdx = (currentReelIdx - 1 + reelsData.length) % reelsData.length;
+      renderReel();
+    });
+
+    reelNextBtn.addEventListener('click', () => {
+      currentReelIdx = (currentReelIdx + 1) % reelsData.length;
+      renderReel();
+    });
+
+    reelFollowBtn.addEventListener('click', () => {
+      const r = reelsData[currentReelIdx];
+      r.following = !r.following;
+      renderReel();
+    });
+
+    reelLikeBtn.addEventListener('click', () => {
+      const r = reelsData[currentReelIdx];
+      r.liked = !r.liked;
+      r.likes += r.liked ? 1 : -1;
+      renderReel();
+    });
+
+    reelSaveBtn.addEventListener('click', () => {
+      const r = reelsData[currentReelIdx];
+      r.saved = !r.saved;
+      r.saves += r.saved ? 1 : -1;
+      renderReel();
+    });
+
+    reelShareBtn.addEventListener('click', () => {
+      const r = reelsData[currentReelIdx];
+      const key = chatKey(activeChat);
+      if (!socialData.messages[key]) socialData.messages[key] = [];
+      socialData.messages[key].push({
+        from: 'You',
+        text: `Check this Reel by ${r.author}: ${r.caption}`,
+        time: nowClock(),
+        me: true
+      });
+      saveSocial();
+      switchTab('social');
+      renderSocial();
+    });
+
+    reelReportBtn.addEventListener('click', () => {
+      const r = reelsData[currentReelIdx];
+      reportedCount += 1;
+      reelStatusNote.textContent = `🚩 Reported ${r.author}'s reel to Admin (Bilal Ghouri) for 18+/safety review. Total reports: ${reportedCount}.`;
+    });
+
+    // ---- Login / Logout (Google or Phone OTP Demo) ----
+    function loadAuth() {
+      try {
+        const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+        if (saved) currentUser = JSON.parse(saved);
+      } catch (_) {}
+    }
+
+    function saveAuth() {
+      try {
+        if (currentUser) {
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(currentUser));
+        } else {
+          localStorage.removeItem(AUTH_STORAGE_KEY);
+        }
+      } catch (_) {}
+    }
+
+    function renderAuthState() {
+      if (currentUser) {
+        authBtn.textContent = `Account: ${currentUser.name.split(' ')[0]}`;
+        authLoggedOutView.classList.add('hidden');
+        authLoggedInView.classList.remove('hidden');
+        authUserName.textContent = currentUser.name;
+        authUserMethod.textContent = `${currentUser.method} • ${currentUser.contact}`;
+      } else {
+        authBtn.textContent = 'Sign In';
+        authLoggedOutView.classList.remove('hidden');
+        authLoggedInView.classList.add('hidden');
+      }
+    }
+
+    authBtn.addEventListener('click', () => {
+      renderAuthState();
+      authModal.classList.remove('hidden');
+    });
+
+    closeAuthModalBtn.addEventListener('click', () => {
+      authModal.classList.add('hidden');
+    });
+
+    authModal.addEventListener('click', (e) => {
+      if (e.target === authModal) authModal.classList.add('hidden');
+    });
+
+    googleLoginBtn.addEventListener('click', () => {
+      currentUser = { name: 'Bilal Ghouri', method: 'Google Sign-In (Demo)', contact: 'bilal@gmail.com' };
+      saveAuth();
+      renderAuthState();
+      setStatus('Signed in with Google (Demo).');
+    });
+
+    phoneLoginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      pendingPhone = phoneInput.value.trim();
+      if (!pendingPhone) return;
+      pendingOtp = String(100000 + Math.floor(Math.random() * 899999));
+      otpPreviewHint.textContent = `Demo OTP sent to ${pendingPhone}: ${pendingOtp}`;
+      otpVerifyForm.classList.remove('hidden');
+    });
+
+    otpVerifyForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (otpInput.value.trim() !== pendingOtp) {
+        otpPreviewHint.textContent = `Wrong code! Use demo OTP: ${pendingOtp}`;
+        return;
+      }
+      currentUser = { name: 'BGCAP User', method: 'Phone OTP (Demo)', contact: pendingPhone };
+      otpVerifyForm.classList.add('hidden');
+      phoneInput.value = '';
+      otpInput.value = '';
+      saveAuth();
+      renderAuthState();
+      setStatus(`Signed in with phone ${pendingPhone}.`);
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      currentUser = null;
+      saveAuth();
+      renderAuthState();
+      setStatus('Logged out of BGCAP.');
+    });
+
+    // ---- AI Studio (Step 9) ----
+    tabAiBtn.addEventListener('click', () => switchTab('ai'));
+
+    // 1) Text to Voice (Web Speech API)
+    let availableVoices = [];
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) {
+        ttsVoiceSelect.innerHTML = '<option value="">Voice unavailable in this browser</option>';
+        return;
+      }
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      if (!availableVoices.length) {
+        ttsVoiceSelect.innerHTML = '<option value="">Default System Voice</option>';
+        return;
+      }
+      ttsVoiceSelect.innerHTML = availableVoices
+        .slice(0, 20)
+        .map((v, i) => `<option value="${i}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`)
+        .join('');
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        ttsStatus.textContent = 'Speech synthesis is not supported in this browser.';
+        return;
+      }
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      if (containsBlocked18Content(clean)) {
+        ttsStatus.textContent = 'Blocked: 18+ content is not allowed on BGCAP.';
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      const idx = parseInt(ttsVoiceSelect.value, 10);
+      if (availableVoices[idx]) utter.voice = availableVoices[idx];
+      utter.rate = parseFloat(ttsRateSlider.value);
+      utter.pitch = parseFloat(ttsPitchSlider.value);
+      utter.onstart = () => { ttsStatus.textContent = 'Speaking...'; };
+      utter.onend = () => { ttsStatus.textContent = 'Finished speaking!'; };
+      utter.onerror = () => { ttsStatus.textContent = 'Voice playback stopped.'; };
+      window.speechSynthesis.speak(utter);
+    }
+
+    ttsRateSlider.addEventListener('input', () => { ttsRateVal.textContent = `${parseFloat(ttsRateSlider.value).toFixed(1)}x`; });
+    ttsPitchSlider.addEventListener('input', () => { ttsPitchVal.textContent = parseFloat(ttsPitchSlider.value).toFixed(1); });
+    ttsSpeakBtn.addEventListener('click', () => speakText(ttsInput.value));
+    ttsStopBtn.addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      ttsStatus.textContent = 'Stopped.';
+    });
+
+    // 2) Text to Image (Prompt-seeded Canvas Art Preview)
+    let ttiStyle = 'neon';
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    function renderTtiArtwork() {
+      const prompt = ttiPromptInput.value.trim() || 'BGCAP Creative Art';
+      if (containsBlocked18Content(prompt)) {
+        ttiCtx.fillStyle = '#1f0b0e';
+        ttiCtx.fillRect(0, 0, 960, 540);
+        ttiCtx.fillStyle = '#fda4af';
+        ttiCtx.font = 'bold 28px system-ui, sans-serif';
+        ttiCtx.textAlign = 'center';
+        ttiCtx.fillText('Blocked by BGCAP 18+ Safety Filter', 480, 270);
+        return;
+      }
+
+      const seed = hashString(prompt + ttiStyle);
+      const palettes = {
+        neon: ['#090b1a', '#0284c7', '#a855f7', '#00d9f5'],
+        golden: ['#27120c', '#ea580c', '#f59e0b', '#fef08a'],
+        cinema: ['#0f172a', '#1e3a5f', '#475569', '#38bdf8'],
+        minimal: ['#111827', '#1f2937', '#374151', '#f3f4f6']
+      };
+      const pal = palettes[ttiStyle] || palettes.neon;
+      const w = ttiCanvas.width;
+      const h = ttiCanvas.height;
+
+      const grad = ttiCtx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, pal[0]);
+      grad.addColorStop(0.55, pal[1]);
+      grad.addColorStop(1, pal[2]);
+      ttiCtx.fillStyle = grad;
+      ttiCtx.fillRect(0, 0, w, h);
+
+      // Glowing sun/orb
+      const orbX = w * (0.25 + ((seed % 50) / 100));
+      const orbY = h * (0.28 + (((seed >> 4) % 30) / 100));
+      const rad = ttiCtx.createRadialGradient(orbX, orbY, 15, orbX, orbY, 210);
+      rad.addColorStop(0, pal[3]);
+      rad.addColorStop(0.45, 'rgba(255,255,255,0.14)');
+      rad.addColorStop(1, 'rgba(0,0,0,0)');
+      ttiCtx.fillStyle = rad;
+      ttiCtx.beginPath();
+      ttiCtx.arc(orbX, orbY, 210, 0, Math.PI * 2);
+      ttiCtx.fill();
+
+      // Abstract mountain/horizon layers
+      for (let l = 0; l < 3; l++) {
+        ttiCtx.beginPath();
+        const baseY = h * (0.58 + l * 0.12);
+        ttiCtx.moveTo(0, h);
+        for (let x = 0; x <= w; x += 60) {
+          const offset = Math.sin((x + seed * 0.1) * 0.01 + l * 1.8) * (42 - l * 8);
+          ttiCtx.lineTo(x, baseY + offset);
+        }
+        ttiCtx.lineTo(w, h);
+        ttiCtx.closePath();
+        ttiCtx.fillStyle = `rgba(5, 8, 18, ${0.32 + l * 0.18})`;
+        ttiCtx.fill();
+      }
+
+      // Prompt caption overlay
+      ttiCtx.fillStyle = 'rgba(0,0,0,0.48)';
+      ttiCtx.fillRect(42, h - 98, w - 84, 62);
+      ttiCtx.fillStyle = pal[3];
+      ttiCtx.fillRect(42, h - 98, 6, 62);
+      ttiCtx.fillStyle = '#ffffff';
+      ttiCtx.textAlign = 'left';
+      ttiCtx.font = 'bold 24px system-ui, sans-serif';
+      ttiCtx.fillText(prompt.slice(0, 48), 64, h - 60);
+    }
+
+    ttiStyleButtons.addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip-btn');
+      if (!btn) return;
+      ttiStyle = btn.dataset.style;
+      ttiStyleButtons.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      renderTtiArtwork();
+    });
+
+    ttiGenBtn.addEventListener('click', renderTtiArtwork);
+
+    ttiDownloadBtn.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `bgcap-ai-image-${ttiStyle}.png`;
+      link.href = ttiCanvas.toDataURL('image/png');
+      link.click();
+    });
+
+    // 3) Text to Video (Kinetic Typography Preview)
+    let ttvRaf = null;
+    let ttvPlaying = false;
+    let ttvElapsed = 0;
+    let ttvLastTs = 0;
+
+    function getTtvDuration() {
+      return parseInt(ttvDurationSelect.value, 10) || 9;
+    }
+
+    function renderTtvFrame(elapsedSec) {
+      const dur = getTtvDuration();
+      const progress = Math.max(0, Math.min(1, elapsedSec / dur));
+      const w = ttvCanvas.width;
+      const h = ttvCanvas.height;
+      const mood = ttvMoodSelect.value;
+      const moods = {
+        epic: ['#020617', '#1d4ed8', '#00d9f5'],
+        sunset: ['#2c0b0e', '#ea580c', '#facc15'],
+        neon: ['#0f0524', '#a855f7', '#ec4899'],
+        calm: ['#022c22', '#059669', '#6ee7b7']
+      };
+      const pal = moods[mood] || moods.epic;
+
+      const bg = ttvCtx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, pal[0]);
+      bg.addColorStop(1, pal[1]);
+      ttvCtx.fillStyle = bg;
+      ttvCtx.fillRect(0, 0, w, h);
+
+      // Animated light sweeps
+      for (let i = 0; i < 12; i++) {
+        const px = ((i * 105 + elapsedSec * (65 + (i % 4) * 20)) % (w + 80)) - 40;
+        const py = h * 0.25 + Math.sin(elapsedSec * 1.8 + i) * 140;
+        ttvCtx.fillStyle = 'rgba(255,255,255,0.16)';
+        ttvCtx.beginPath();
+        ttvCtx.arc(px, py, 6 + (i % 4) * 5, 0, Math.PI * 2);
+        ttvCtx.fill();
+      }
+
+      const rawText = ttvPromptInput.value.trim() || 'BGCAP AI Video Preview';
+      const displayText = containsBlocked18Content(rawText)
+        ? 'Blocked by 18+ Safety Filter'
+        : rawText;
+      const words = displayText.split(/\s+/).filter(Boolean);
+      const chunkCount = Math.max(1, Math.min(words.length, Math.ceil(dur / 1.8)));
+      const wordsPerChunk = Math.ceil(words.length / chunkCount);
+      const activeChunkIdx = Math.min(chunkCount - 1, Math.floor(progress * chunkCount));
+      const line = words.slice(activeChunkIdx * wordsPerChunk, (activeChunkIdx + 1) * wordsPerChunk).join(' ');
+
+      // Kinetic headline
+      ttvCtx.fillStyle = '#ffffff';
+      ttvCtx.textAlign = 'center';
+      ttvCtx.textBaseline = 'middle';
+      ttvCtx.font = '800 44px system-ui, sans-serif';
+      ttvCtx.fillText(line || displayText, w / 2, h / 2, w - 100);
+
+      ttvCtx.fillStyle = pal[2];
+      ttvCtx.font = '700 18px system-ui, sans-serif';
+      ttvCtx.fillText('BGCAP AI STUDIO PREVIEW', w / 2, h / 2 + 64);
+
+      // Progress bar inside frame
+      ttvCtx.fillStyle = 'rgba(255,255,255,0.22)';
+      ttvCtx.fillRect(60, h - 38, w - 120, 8);
+      ttvCtx.fillStyle = pal[2];
+      ttvCtx.fillRect(60, h - 38, (w - 120) * progress, 8);
+
+      ttvTimer.innerHTML = `${formatTime(elapsedSec)} <span>/ ${formatTime(dur)}</span>`;
+    }
+
+    function stopTtv() {
+      ttvPlaying = false;
+      if (ttvRaf !== null) {
+        cancelAnimationFrame(ttvRaf);
+        ttvRaf = null;
+      }
+    }
+
+    function ttvTick(ts) {
+      if (!ttvPlaying) return;
+      const dt = (ts - ttvLastTs) / 1000;
+      ttvLastTs = ts;
+      ttvElapsed += dt;
+      const dur = getTtvDuration();
+      if (ttvElapsed >= dur) {
+        ttvElapsed = dur;
+        renderTtvFrame(ttvElapsed);
+        stopTtv();
+        return;
+      }
+      renderTtvFrame(ttvElapsed);
+      ttvRaf = requestAnimationFrame(ttvTick);
+    }
+
+    ttvGenBtn.addEventListener('click', () => {
+      stopTtv();
+      ttvElapsed = 0;
+      ttvPlaying = true;
+      ttvLastTs = performance.now();
+      renderTtvFrame(0);
+      if (ttvVoiceCheck.checked) speakText(ttvPromptInput.value);
+      ttvRaf = requestAnimationFrame(ttvTick);
+    });
+
+    ttvPauseBtn.addEventListener('click', () => {
+      stopTtv();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    ttvMoodSelect.addEventListener('change', () => renderTtvFrame(ttvElapsed));
+    ttvDurationSelect.addEventListener('change', () => { ttvElapsed = 0; renderTtvFrame(0); });
+
+    // ---- Init ----
+    populateVoices();
+    renderTtiArtwork();
+    renderTtvFrame(0);
+    loadAuth();
+    renderAuthState();
+    updateNamazTimer();
+    setInterval(updateNamazTimer, 1000);
+    loadFeed();
+    applyDslrSettings();
+    loadSocial();
+    renderSocial();
+    updateTextOverlay();
+    applyVisualEffects();
+    applySpeed();
+    loadDemo();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
